@@ -4,4 +4,5 @@ __pycache__/
 app/artifacts/
 data/
 *.xlsx
-results/
+results/*
+!results/pca_experiment/

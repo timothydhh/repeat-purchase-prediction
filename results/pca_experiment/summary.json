@@ -1,0 +1,13 @@
+{
+  "n_features": 8,
+  "components_for_90pct_variance": 4,
+  "components_for_95pct_variance": 5,
+  "chosen_k_by_model": {
+    "Logistic Regression": 6,
+    "LDA": 6,
+    "Gaussian NB": 3,
+    "Decision Tree": 7,
+    "Random Forest": 6
+  },
+  "protocol": "PCA fitted on train inside the pipeline; k chosen on validation AP; hyper-parameters fixed from the main experiment; test scored once."
+}
