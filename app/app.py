@@ -47,7 +47,7 @@ st.markdown("""
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 html, body, [class*="css"], .stMarkdown, button, input, label, textarea, select { font-family: 'Inter', sans-serif !important; }
-#MainMenu, footer, [data-testid="stDecoration"], [data-testid="stToolbar"] { display: none !important; }
+#MainMenu, footer, [data-testid="stDecoration"], [data-testid="stToolbarActions"], [data-testid="stMainMenu"], [data-testid="stAppDeployButton"] { display: none !important; }
 header[data-testid="stHeader"] { background: transparent; height: 0; }
 .block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1340px; }
 section[data-testid="stSidebar"] { background: #F6F8FB; border-right: 1px solid #E5EAF0; }
@@ -59,7 +59,6 @@ section[data-testid="stSidebar"] .block-container, section[data-testid="stSideba
 .step { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: #0E8F83; font-weight: 700; margin: 18px 0 2px; }
 .effect { background: #fff; border: 1px solid #E5EAF0; border-radius: 8px; padding: 6px 10px; font-size: .82rem; color: #334155; margin: -6px 0 8px; }
 .effect b { color: #0F2A43; }
-.st-key-view button { padding: 6px 18px; font-weight: 600; }
 .context { color: #64748B; font-size: .78rem; line-height: 1.5; margin: 14px 0 4px; border-top: 1px solid #E5EAF0; padding-top: 10px; }
 .context b { color: #0F2A43; }
 .kpi { background: #fff; border: 1px solid #E5EAF0; border-top: 4px solid var(--a); border-radius: 14px; padding: 14px 18px; height: 100%; }
@@ -88,6 +87,34 @@ section[data-testid="stSidebar"] .block-container, section[data-testid="stSideba
 .howto h4 { margin: 0 0 6px; color: #0F2A43; font-size: 1rem; }
 .stDownloadButton button, .stButton button { border-radius: 10px; font-weight: 600; }
 [data-testid="stDataFrame"] { border: 1px solid #E5EAF0; border-radius: 12px; }
+/* segmented controls: soft track with a raised white chip for the selected option */
+[data-testid="stButtonGroup"] [role="radiogroup"] { background: #EEF2F6; border-radius: 12px; padding: 4px; gap: 2px; display: inline-flex; flex-wrap: wrap; }
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] { border: none !important; background: transparent !important; color: #475569 !important;
+  border-radius: 9px !important; padding: 6px 16px; min-height: 0; font-weight: 600; box-shadow: none; transition: background .15s, color .15s, box-shadow .15s; }
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"]:hover { color: #0F2A43 !important; background: rgba(255,255,255,.55) !important; }
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] { background: #fff !important; color: #0F2A43 !important;
+  box-shadow: 0 1px 2px rgba(15,42,67,.12), 0 1px 6px rgba(15,42,67,.06); }
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"] p { font-weight: 600; font-size: .9rem; }
+.st-key-view [role="radiogroup"] { background: #0F2A43; padding: 5px; border-radius: 14px; }
+.st-key-view button[data-variant="segmented_control"] { color: #CBD5E1 !important; padding: 8px 20px !important; }
+.st-key-view button[data-variant="segmented_control"]:hover { color: #fff !important; background: rgba(255,255,255,.08) !important; }
+.st-key-view button[data-variant="segmented_control"][aria-checked="true"] { background: #0E8F83 !important; color: #fff !important; box-shadow: 0 2px 8px rgba(14,143,131,.35); }
+[data-testid="stButtonGroup"] [role="radiogroup"] button:focus-visible { outline: 2px solid #0E8F83; outline-offset: 1px; }
+/* Upgrade focus switch as a card that lights up amber when on */
+.st-key-upgrade { background: #fff; border: 1px solid #E5EAF0; border-radius: 12px; padding: 10px 12px 8px; margin: 6px 0 10px; transition: all .2s; }
+.st-key-upgrade:has(input:checked) { border-color: #E3A21A; background: #FFFBF1; box-shadow: 0 0 0 3px rgba(227,162,26,.15); }
+.st-key-upgrade label > div:first-of-type { background: #CBD5E1 !important; width: 40px !important; height: 22px !important; border-radius: 999px !important; transition: background .2s; }
+.st-key-upgrade label > div:first-of-type > div { background: #fff !important; width: 18px !important; height: 18px !important; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.st-key-upgrade:has(input:checked) label > div:first-of-type { background: #E3A21A !important; }
+/* data-source radio as two option rows */
+section[data-testid="stSidebar"] [data-testid="stRadioGroup"] { gap: 6px; }
+section[data-testid="stSidebar"] .stElementContainer:has([data-testid="stRadio"]), section[data-testid="stSidebar"] [data-testid="stRadio"],
+section[data-testid="stSidebar"] [data-testid="stRadioGroup"], section[data-testid="stSidebar"] [data-testid="stRadioGroup"] > div { width: 100%; }
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] { display: flex; box-sizing: border-box; background: #fff; border: 1px solid #E5EAF0; border-radius: 10px; padding: 8px 10px; margin: 0; width: 100%; transition: border-color .15s, box-shadow .15s; }
+section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] { border-color: #0E8F83; background: #F3FBFA; box-shadow: 0 0 0 2px rgba(14,143,131,.12); }
+/* keep the sidebar re-open button reachable even with the header hidden */
+[data-testid="stExpandSidebarButton"] { position: fixed !important; top: 14px; left: 14px; z-index: 1000; width: 38px; height: 38px;
+  background: #fff !important; border: 1px solid #E5EAF0 !important; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,42,67,.10); align-items: center; justify-content: center; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -197,6 +224,32 @@ if not (ART / "meta.json").exists():
 models, meta = load_models()
 
 # ---------------------------------------------------------------- sidebar
+main_note = st.empty()   # main-area messages raised while the sidebar is being built
+
+
+def file_columns(data: bytes, name: str) -> list[str]:
+    import io
+    try:
+        if Path(name).suffix.lower() in (".xlsx", ".xls"):
+            return [str(c) for c in pd.read_excel(io.BytesIO(data), nrows=0).columns]
+        return [str(c) for c in pd.read_csv(io.BytesIO(data), nrows=0, encoding="latin-1").columns]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def upload_help(extra: str = "", found: list[str] | None = None):
+    rows = "".join(f"<li>{'✅' if (found is not None and c in found) else ('❌' if found is not None else '•')} <code>{c}</code></li>"
+                   for c in config.RAW_COLUMNS)
+    with main_note.container():
+        st.markdown(f"<div class='howto' style='max-width:760px'><h4>Upload your transactions</h4>{extra}"
+                    "Use the uploader in the sidebar (CSV or Excel). One row per product line, with these columns:"
+                    f"<ul style='columns:2;margin:8px 0;list-style:none;padding-left:0'>{rows}</ul>"
+                    "Include each customer's full purchase history, because <i>days since first purchase</i> is measured from your file. "
+                    "The model is not retrained: it scores your customers with the model trained on UCI Online Retail.<br><br>"
+                    "Want to try it first? Download the sample CSV from the sidebar and upload it.</div>", unsafe_allow_html=True)
+    st.stop()
+
+
 with st.sidebar:
     st.markdown("<div class='logo'><div class='mark'>🛒</div><div><div class='name'>Repeat Purchase Predictor</div>"
                 "<div class='tag'>Customer retention planner</div></div></div>", unsafe_allow_html=True)
@@ -206,19 +259,20 @@ with st.sidebar:
                       help="Sample data = the UCI Online Retail transactions the model was built on.")
     if source.startswith("Upload"):
         up = st.file_uploader("Transaction file", type=["csv", "xlsx"], label_visibility="collapsed",
-                              help="One row per product line. Required columns: InvoiceNo, StockCode, Description, Quantity, "
-                                   "InvoiceDate, UnitPrice, CustomerID, Country. Include each customer's full purchase history: "
-                                   "'days since first purchase' is measured from your file.")
+                              help="One row per product line. Required columns: " + ", ".join(config.RAW_COLUMNS) + ".")
         if SAMPLE.exists():
             st.download_button("Download sample CSV (UCI Online Retail)", sample_bytes(), file_name=SAMPLE.name, mime="text/csv", width="stretch")
         if up is None:
-            st.info("Upload a transaction file in the sidebar to start. Need one? Download the sample CSV, then upload it.", icon="📄")
-            st.stop()
+            upload_help()
+        cols_found = file_columns(up.getvalue(), up.name)
+        if cols_found and set(config.RAW_COLUMNS) - set(cols_found):
+            upload_help(f"<div class='gap' style='--bg:#FDECEC;margin:0 0 10px'><b>{up.name}</b> is missing some required columns "
+                        "(❌ below). Rename them to match, then upload again.</div>", cols_found)
         try:
-            tx = load_uploaded(up.getvalue(), up.name)
+            with st.spinner("Reading and cleaning your file…"):
+                tx = load_uploaded(up.getvalue(), up.name)
         except Exception as exc:  # noqa: BLE001
-            st.error(f"Could not read this file: {exc}")
-            st.stop()
+            upload_help(f"<div class='gap' style='--bg:#FDECEC;margin:0 0 10px'>Could not read <b>{up.name}</b>: {exc}</div>", cols_found or None)
         data_label = up.name
     else:
         tx = load_bundled()
@@ -228,8 +282,8 @@ with st.sidebar:
     months = pd.date_range((first + pd.Timedelta(days=90)).to_period("M").to_timestamp() + pd.offsets.MonthBegin(1),
                            last.normalize(), freq="MS")
     if len(months) == 0:
-        st.error("The file needs at least 90 days of transactions before a scoring date.")
-        st.stop()
+        upload_help("<div class='gap' style='--bg:#FDECEC;margin:0 0 10px'>The file needs at least 90 days of transactions "
+                    "before a prediction date, plus some time after it.</div>", list(config.RAW_COLUMNS))
     default_idx = list(months).index(pd.Timestamp("2011-11-01")) if pd.Timestamp("2011-11-01") in months else len(months) - 1
 
     st.markdown("<div class='step'>2 · Prediction date</div>", unsafe_allow_html=True)
@@ -240,6 +294,10 @@ with st.sidebar:
     st.markdown("<div class='step'>3 · Campaign settings</div>", unsafe_allow_html=True)
     top_pct = st.slider("**Contact capacity** · % of customers your team can contact", 5, 50, 10, step=5, format="%d%%",
                         help="Your campaign capacity. The app picks this share of customers, most likely buyers first, as the priority contact list.")
+    upgrade_focus = st.toggle("**Upgrade focus** · spend the contact list on Promising customers", value=False, key="upgrade",
+                              help="Off: the contact list holds your most likely buyers, so Loyal customers come first (keep track of the base). "
+                                   "On: the whole contact list goes to Promising customers, closest to Loyal first (grow the base). "
+                                   "Loyal reminders and Occasional nurture emails are automated either way.")
     eff_contact = st.empty()
     tier_hi = st.slider("**Loyal threshold** · top tier starts at this likelihood", 50, 95, 80, step=5, format="%d%%",
                         help="Customers at or above this likelihood buy anyway, so they get a reminder, not a discount.") / 100
@@ -273,6 +331,71 @@ snap_df["orders_to_next_level"] = orders_to_reach(snap_df[config.FEATURES], next
 label_complete = when + pd.Timedelta(days=30) <= last + pd.Timedelta(days=1)
 counts = snap_df.segment.value_counts().reindex(SEG_ORDER, fill_value=0)
 
+# per-customer suggested action and priority within each tier
+_seg, _p, _k = snap_df.segment, snap_df.probability, snap_df.orders_to_next_level
+_big = snap_df.monetary >= snap_df.loc[_seg == "Loyal", "monetary"].quantile(0.75) if counts["Loyal"] else False
+snap_df["suggested_action"] = np.select(
+    [(_seg == "Loyal") & (_p < tier_hi + 0.05), (_seg == "Loyal") & _big, _seg == "Loyal",
+     (_seg == "Promising") & (_k == 1), (_seg == "Promising") & (_k == 2), _seg == "Promising",
+     (_seg == "Occasional") & (snap_df.frequency >= 2)],
+    ["Reminder first: close to the cut-off", "Account check-in (top spender)", "Restock reminder",
+     "Bundle offer: 1 order from Loyal", "Bundle or volume price: 2 orders from Loyal", "Spend-threshold offer",
+     "Win-back message, time-limited offer"],
+    "Welcome-back email, no discount")
+# Loyal: most at risk first · Promising: closest to Loyal first · Occasional: lapsing regulars first
+snap_df["_prio"] = np.where(_seg == "Loyal", _p, np.where(_seg == "Promising", _k.fillna(99) - _p / 10,
+                            -(snap_df.frequency >= 2).astype(float) - _p / 10))
+
+
+snap_df["top_likely"] = snap_df["contact"]          # likelihood ranking, used for model checks
+if upgrade_focus:
+    _up = snap_df[snap_df.segment == "Promising"].sort_values(["_prio", "rank"], kind="stable").index[:n_contact]
+    snap_df["contact"] = snap_df.index.isin(_up)
+
+
+def tier_list(name: str) -> pd.DataFrame:
+    """Customers of one tier in the order the team should contact them."""
+    g = snap_df[snap_df.segment == name].sort_values(["_prio", "rank"], kind="stable").copy()
+    g.insert(0, "priority", np.arange(1, len(g) + 1))
+    return g
+
+
+LIST_COLS = {"priority": st.column_config.NumberColumn("#", width="small"),
+             "rank": st.column_config.NumberColumn("#", width="small"),
+             "CustomerID": st.column_config.TextColumn("Customer"),
+             "tier": st.column_config.TextColumn("Tier"),
+             "probability": st.column_config.ProgressColumn("Likelihood to buy again", format="%.0f%%", min_value=0, max_value=100),
+             "orders_to_next_level": st.column_config.NumberColumn("Orders to next tier", format="%.0f"),
+             "suggested_action": st.column_config.TextColumn("Suggested action", width="large"),
+             "contact": st.column_config.CheckboxColumn("In contact list"),
+             "frequency": st.column_config.NumberColumn("Orders (90d)"),
+             "recency_days": st.column_config.NumberColumn("Days since last order", format="%.0f"),
+             "monetary": st.column_config.NumberColumn("Spend (90d)", format="£%.0f")}
+TIER_DOT = {"Loyal": "🟢 Loyal · top", "Promising": "🟡 Promising · middle", "Occasional": "⚪ Occasional · bottom"}
+
+
+def show_list(df: pd.DataFrame, cols: list[str], key: str, file: str, height: int = 380, search: bool = True):
+    """Searchable table plus an export of exactly the rows shown."""
+    view_df = df
+    if search:
+        q = st.text_input("Search customer ID", key=f"q_{key}", placeholder="Search customer ID", label_visibility="collapsed")
+        if q.strip():
+            view_df = df[df.CustomerID.astype(int).astype(str).str.contains(q.strip(), regex=False)]
+    show = view_df[cols].copy()
+    show["CustomerID"] = show["CustomerID"].astype(int).astype(str)
+    if "segment" in show:
+        show = show.rename(columns={"segment": "tier"})
+        show["tier"] = show["tier"].map(TIER_DOT)
+    exp = show.copy()
+    show["probability"] = show["probability"] * 100
+    st.dataframe(show, hide_index=True, height=height, width="stretch",
+                 column_config={c: LIST_COLS[c] for c in show.columns if c in LIST_COLS})
+    if "tier" in exp:
+        exp["tier"] = view_df["segment"].to_numpy()
+    st.download_button(f"⬇  Export these {len(exp):,} customers (CSV)", exp.to_csv(index=False).encode(),
+                       file_name=f"{file}_{when:%Y%m%d}.csv", mime="text/csv", key=f"dl_{key}")
+
+
 # last month's movement
 prev = when - pd.DateOffset(months=1)
 movement = None
@@ -289,14 +412,20 @@ if prev - pd.Timedelta(days=90) >= first.normalize():
 eff_date.markdown(f"<div class='effect'>Scores <b>{len(snap_df):,}</b> customers active {when - pd.Timedelta(days=90):%d %b}–{when - pd.Timedelta(days=1):%d %b %Y} "
                   f"on buying between <b>{when:%d %b}</b> and <b>{when + pd.Timedelta(days=29):%d %b %Y}</b>.</div>", unsafe_allow_html=True)
 cap_split = snap_df.loc[snap_df.contact, "segment"].value_counts().reindex(SEG_ORDER, fill_value=0)
-eff_contact.markdown(f"<div class='effect'>→ priority list of <b>{n_contact:,}</b> customers, most likely first:<br>"
-                     f"<b>{cap_split['Loyal']:,}</b> Loyal · <b>{cap_split['Promising']:,}</b> Promising · <b>{cap_split['Occasional']:,}</b> Occasional</div>",
-                     unsafe_allow_html=True)
+if upgrade_focus:
+    n_up = int(snap_df.contact.sum())
+    spare = f"<br>{n_contact - n_up:,} slots unused: every Promising customer fits" if n_up < n_contact else ""
+    eff_contact.markdown(f"<div class='effect'>→ contact list of <b>{n_up:,}</b> Promising customers, closest to Loyal first{spare}</div>",
+                         unsafe_allow_html=True)
+else:
+    eff_contact.markdown(f"<div class='effect'>→ contact list of <b>{n_contact:,}</b> customers, most likely buyers first:<br>"
+                         f"<b>{cap_split['Loyal']:,}</b> Loyal · <b>{cap_split['Promising']:,}</b> Promising · <b>{cap_split['Occasional']:,}</b> Occasional</div>",
+                         unsafe_allow_html=True)
 eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Loyal']:,}</b> Loyal customers (top tier) get reminders, not discounts</div>", unsafe_allow_html=True)
 eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Occasional']:,}</b> Occasional customers (bottom tier) get free messages only</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- navigation
-view = st.segmented_control("View", ["Overview", "Action plan", "Model performance"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
+view = st.segmented_control("View", ["Overview", "Action plan", "Model performance", "How it works"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
 st.sidebar.markdown(f"<div class='context'>Data: <b>{data_label}</b><br>Prediction date: <b>{when:%d %b %Y}</b><br>"
                     f"Model: <b>{model_name}</b>, trained on UCI Online Retail (Mar–Sep 2011), tested on Nov 2011</div>", unsafe_allow_html=True)
 st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
@@ -307,7 +436,9 @@ if view == "Overview":
     c = st.columns(4)
     kpi(c[0], "Active customers", f"{len(snap_df):,}", "bought in the last 90 days", NAVY)
     kpi(c[1], "Expected buyers", f"≈ {snap_df.probability.sum():,.0f}", f"sum of likelihoods, next 30 days ({snap_df.probability.mean():.0%})", TEAL)
-    kpi(c[2], "Priority contact list", f"{n_contact:,}", f"top {top_pct}%, avg likelihood {snap_df.loc[snap_df.contact, 'probability'].mean():.0%}", AMBER)
+    n_in = int(snap_df.contact.sum())
+    kpi(c[2], "Contact list", f"{n_in:,}", ("Upgrade focus: Promising only, " if upgrade_focus else f"top {top_pct}%, ")
+        + f"avg likelihood {snap_df.loc[snap_df.contact, 'probability'].mean():.0%}", AMBER)
     kpi(c[3], "Quick wins", f"{quick:,}", "one more order moves them up a tier", "#2C7FB8")
 
     left, right = st.columns([1, 1], gap="large")
@@ -318,7 +449,7 @@ if view == "Overview":
         mix["share"] = mix.customers / mix.customers.sum()
         bars = alt.Chart(mix).mark_bar(cornerRadiusEnd=4, height=40).encode(
             y=alt.Y("segment:N", sort=[f"{x} ({TIER[x].split()[0].lower()})" for x in SEG_ORDER], title=None, axis=alt.Axis(labelFontSize=13, labelColor=INK, labelLimit=220)),
-            x=alt.X("customers:Q", title="Customers"),
+            x=alt.X("customers:Q", title="Customers", scale=alt.Scale(domain=[0, float(mix.customers.max()) * 1.22])),
             color=alt.Color("segment:N", scale=alt.Scale(domain=[f"{x} ({TIER[x].split()[0].lower()})" for x in SEG_ORDER], range=[SEG_COLOR[x] for x in SEG_ORDER]), legend=None),
             tooltip=["segment", "customers", alt.Tooltip("share:Q", format=".0%")])
         txt = bars.mark_text(align="left", dx=6, color=INK, fontWeight=600).encode(text=alt.Text("label:N")).transform_calculate(
@@ -326,7 +457,7 @@ if view == "Overview":
         st.altair_chart((bars + txt).properties(height=250).configure_view(strokeWidth=0)
                         .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
     with right:
-        section("Likelihood distribution", "Dashed lines: tier cut-offs · blue line: where your contact list starts")
+        section("Likelihood distribution", "Dashed lines: tier cut-offs" + ("" if upgrade_focus else " · blue line: where your contact list starts"))
         dist = snap_df.assign(bin=(snap_df.probability.clip(0, 0.9999) * 20).astype(int) / 20)
         dist = dist.groupby(["bin", "segment"]).size().rename("customers").reset_index()
         dist["bin2"], dist["zero"] = dist["bin"] + 0.046, 0
@@ -336,29 +467,41 @@ if view == "Overview":
             color=alt.Color("segment:N", scale=alt.Scale(domain=SEG_ORDER, range=[SEG_COLOR[s] for s in SEG_ORDER]), legend=None),
             tooltip=["segment", "customers"])
         rules = alt.Chart(pd.DataFrame({"x": [tier_lo, tier_hi]})).mark_rule(strokeDash=[4, 4], color=NAVY).encode(x="x:Q")
-        cut_p = float(snap_df.loc[snap_df.contact, "probability"].min())
-        cline = alt.Chart(pd.DataFrame({"x": [cut_p], "t": [f"contact list ≥ {cut_p:.0%}"]}))
-        cl = cline.mark_rule(color="#2C7FB8", strokeWidth=2.5).encode(x="x:Q") + cline.mark_text(
-            align="left", dx=5, dy=-6, color="#2C7FB8", fontWeight=700, fontSize=12).encode(x="x:Q", y=alt.value(8), text="t:N")
-        st.altair_chart((ch + rules + cl).properties(height=250).configure_view(strokeWidth=0)
+        layers = ch + rules
+        if not upgrade_focus:
+            cut_p = float(snap_df.loc[snap_df.contact, "probability"].min())
+            right_side = cut_p < 0.7
+            cline = alt.Chart(pd.DataFrame({"x": [cut_p], "t": [f"contact list ≥ {cut_p:.0%}"]}))
+            layers = layers + cline.mark_rule(color="#2C7FB8", strokeWidth=2.5).encode(x="x:Q") + cline.mark_text(
+                align="left" if right_side else "right", dx=5 if right_side else -5, dy=-6, color="#2C7FB8", fontWeight=700,
+                fontSize=12).encode(x="x:Q", y=alt.value(8), text="t:N")
+        st.altair_chart(layers.properties(height=250).configure_view(strokeWidth=0)
                         .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
 
-    section("Priority contact list", f"The {n_contact:,} customers your team can reach, most likely buyers first, with each one's next step")
-    show = snap_df.loc[snap_df.contact, ["rank", "CustomerID", "probability", "segment", "next_step", "frequency", "recency_days", "monetary"]].copy()
-    show["CustomerID"] = show["CustomerID"].astype(int).astype(str)
-    show["segment"] = show["segment"].map(lambda x: f"{x} · {TIER[x].lower()}")
-    show["probability"] = show["probability"] * 100
-    st.dataframe(show, hide_index=True, height=380, width="stretch",
-                 column_config={"rank": st.column_config.NumberColumn("#", width="small"),
-                                "CustomerID": st.column_config.TextColumn("Customer"),
-                                "probability": st.column_config.ProgressColumn("Likelihood to buy again", format="%.0f%%", min_value=0, max_value=100),
-                                "segment": st.column_config.TextColumn("Tier"),
-                                "next_step": st.column_config.TextColumn("Next step"),
-                                "frequency": st.column_config.NumberColumn("Orders (90d)"),
-                                "recency_days": st.column_config.NumberColumn("Days since last order", format="%.0f"),
-                                "monetary": st.column_config.NumberColumn("Spend (90d)", format="£%.0f")})
-    out = snap_df[["rank", "CustomerID", "probability", "segment", "next_step", "orders_to_next_level", "contact"] + config.FEATURES]
-    st.download_button("⬇  Export all scored customers (CSV)", out.to_csv(index=False).encode(), file_name=f"scored_customers_{when:%Y%m%d}.csv", mime="text/csv")
+    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+    lists = ["Contact list", "Upgrade list · Promising"]
+    which = st.segmented_control("List", lists, default=lists[1] if upgrade_focus else lists[0], key=f"olist_{upgrade_focus}",
+                                 label_visibility="collapsed") or lists[0]
+    if which == lists[0]:
+        cl_df = snap_df[snap_df.contact]
+        if upgrade_focus:
+            cl_df = cl_df.sort_values(["_prio", "rank"], kind="stable")
+            section("Contact list · Upgrade focus", f"{len(cl_df):,} Promising customers, closest to Loyal first. "
+                    "Loyal and Occasional customers get automated messages and are not in this list.")
+        else:
+            cs = cl_df.segment.value_counts().reindex(SEG_ORDER, fill_value=0)
+            section("Contact list", f"The {len(cl_df):,} customers your team can reach, most likely buyers first: "
+                    f"🟢 {cs['Loyal']:,} Loyal to keep · 🟡 {cs['Promising']:,} Promising to upgrade · ⚪ {cs['Occasional']:,} Occasional")
+        show_list(cl_df, ["rank", "CustomerID", "probability", "segment", "suggested_action", "frequency", "recency_days", "monetary"],
+                  "contact", "contact_list")
+    else:
+        up_df = tier_list("Promising")
+        section("Upgrade list · Promising customers", f"All {len(up_df):,} Promising customers, closest to Loyal first. "
+                f"{int(up_df.contact.sum()):,} are in your contact list"
+                + ("." if upgrade_focus else "; turn on Upgrade focus in the sidebar to give them the whole list."))
+        show_list(up_df, ["priority", "CustomerID", "orders_to_next_level", "probability", "suggested_action", "contact",
+                          "recency_days", "monetary"], "upgrade", "upgrade_list")
+    st.caption("New here? The **How it works** tab explains the score, the tiers and how accurate the model is.")
 
 # ---------------------------------------------------------------- action plan
 if view == "Action plan":
@@ -377,8 +520,10 @@ if view == "Action plan":
         kpi(c[3], "Moved up last month", "—", "needs a month of earlier data", "#2C7FB8")
 
     in_list = snap_df.loc[snap_df.contact]
+    mode = ("Upgrade focus is on: the list goes to Promising customers, closest to Loyal first" if upgrade_focus
+            else "Most likely buyers first, so Loyal customers are covered before Promising ones")
     st.markdown(f"<div class='section-title'>Your contact capacity: {n_contact:,} customers (top {top_pct}%)</div>"
-                "<div class='section-sub'>Customers your priority list reaches in each tier</div>",
+                f"<div class='section-sub'>{mode}. Customers your contact list reaches in each tier:</div>",
                 unsafe_allow_html=True)
     cc = st.columns(3, gap="medium")
     for col, name in zip(cc, SEG_ORDER):
@@ -387,12 +532,18 @@ if view == "Action plan":
         act = SEG[name][4]
         cover = len(g_in) / max(len(g_all), 1)
         extra = f" · {g_in.label.mean():.0%} of them actually bought" if (label_complete and len(g_in)) else ""
-        col.markdown(f"<div class='kpi' style='--a:{SEG_COLOR[name]}'><div class='l'>{TIER[name]} · {name}</div>"
+        if upgrade_focus and name != "Promising":
+            act = "Automated restock reminders" if name == "Loyal" else "Automated nurture emails"
+            extra = f" go to all {len(g_all):,}, outside the contact list"
+        col.markdown(f"<div class='kpi' style='--a:{SEG_COLOR[name]}'><div class='l'>{name} · {TIER[name].lower()}</div>"
                      f"<div class='v'>{len(g_in):,} <span style='font-size:1rem;color:#64748B;font-weight:600'>of {len(g_all):,} ({cover:.0%})</span></div>"
-                     f"<div class='s'>{act} for these customers{extra}</div></div>", unsafe_allow_html=True)
+                     f"<div class='s'>{act}{extra if (upgrade_focus and name != 'Promising') else ' for these customers' + extra}</div></div>", unsafe_allow_html=True)
     left_over = counts["Promising"] - int((in_list.segment == "Promising").sum())
     if left_over > 0:
-        st.caption(f"{left_over:,} Promising customers are outside your capacity. Raise the contact list size, or send them a cheaper automated offer.")
+        st.caption(f"{left_over:,} Promising customers are outside your capacity. "
+                   + ("Raise contact capacity to reach more of them." if upgrade_focus else
+                      "Turn on Upgrade focus in the sidebar to spend the list on them, or raise contact capacity.")
+                   + " The list below shows who to add first.")
 
     def stat(v, lbl):
         return f"<div><b>{v}</b><span>{lbl}</span></div>"
@@ -458,6 +609,16 @@ if view == "Action plan":
         col.markdown(card(name, only_list), unsafe_allow_html=True)
     st.markdown("")
     st.caption("Order gaps are model estimates. Adjust tier cut-offs and contact capacity in the sidebar.")
+
+    section("Who to contact first", "Each tier in its own order. Loyal: closest to dropping out first · "
+            "Promising: fewest orders from Loyal first · Occasional: lapsing regulars first")
+    pick = st.segmented_control("Tier list", [f"{TIER_DOT[n]}" for n in SEG_ORDER], default=TIER_DOT["Promising"],
+                                key="tierlist", label_visibility="collapsed") or TIER_DOT["Promising"]
+    pick_name = pick.split(" ")[1]
+    cols_list = ["priority", "CustomerID", "probability", "suggested_action", "contact", "recency_days", "frequency", "monetary"]
+    if pick_name != "Loyal":
+        cols_list.insert(2, "orders_to_next_level")
+    show_list(tier_list(pick_name), cols_list, f"tier_{pick_name}", f"{pick_name.lower()}_list", height=340)
     if movement is not None:
         with st.expander(f"How customers moved between tiers, {prev:%b} → {when:%b %Y}"):
             mt = movement.copy()
@@ -465,10 +626,12 @@ if view == "Action plan":
                 mt[cname] = (mt[cname] * 100).round(0).astype(int).astype(str) + "%"
             st.dataframe(mt[["Customers", "Moved up", "Stayed", "Moved down", "Stopped buying"]], width="stretch")
             st.caption("Rows: tier one month earlier. 'Stopped buying' = no purchase in the 90 days before this date.")
-    out_t = snap_df[["rank", "CustomerID", "probability", "segment", "next_step", "orders_to_next_level", "frequency", "monetary", "recency_days"]].copy()
+    out_t = snap_df[["rank", "CustomerID", "probability", "segment", "suggested_action", "contact", "orders_to_next_level",
+                     "frequency", "monetary", "recency_days"]].copy()
     out_t["CustomerID"] = out_t["CustomerID"].astype(int)
-    out_t = out_t.rename(columns={"segment": "tier", "next_step": "action"})
-    st.download_button("⬇  Export action list (CSV)", out_t.to_csv(index=False).encode(), file_name=f"action_plan_{when:%Y%m%d}.csv", mime="text/csv")
+    out_t = out_t.rename(columns={"rank": "likelihood_rank", "segment": "tier", "contact": "in_contact_list"})
+    st.download_button("⬇  Export full action plan, all customers (CSV)", out_t.to_csv(index=False).encode(),
+                       file_name=f"action_plan_{when:%Y%m%d}.csv", mime="text/csv")
 
 # ---------------------------------------------------------------- performance
 if view == "Model performance":
@@ -481,14 +644,15 @@ if view == "Model performance":
     else:
         y = snap_df["label"].to_numpy()
         base = y.mean()
-        hit = snap_df.loc[snap_df.contact, "label"].mean()
+        hit = snap_df.loc[snap_df.top_likely, "label"].mean()
         c = st.columns(4)
         kpi(c[0], "Bought again: everyone", f"{base:.0%}", "actual rate, all active customers", SLATE)
-        kpi(c[1], f"Bought again: top {top_pct}%", f"{hit:.0%}", "actual rate in the priority list", TEAL)
+        kpi(c[1], f"Bought again: top {top_pct}%", f"{hit:.0%}", "actual rate, top-ranked customers", TEAL)
         kpi(c[2], "Lift vs random list", f"{hit / base:.2f}×", "target: at least 1.20×", AMBER)
         kpi(c[3], "Average precision", f"{average_precision_score(y, snap_df['probability']):.3f}", "ranking quality (higher is better)", NAVY)
         section("Actual repeat-purchase rate by score decile", "Decile 1 holds the 10% of customers the model scored highest")
-        dec = pd.qcut(snap_df["rank"], 10, labels=[str(i) for i in range(1, 11)])
+        nb = min(10, len(snap_df))
+        dec = pd.qcut(snap_df["rank"], nb, labels=[str(i) for i in range(1, nb + 1)])
         rate = snap_df.groupby(dec, observed=True)["label"].mean().rename("rate").reset_index().rename(columns={"rank": "decile"})
         bars = alt.Chart(rate).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=TEAL).encode(
             x=alt.X("decile:N", sort=None, title="Score decile (1 = highest)", axis=alt.Axis(labelAngle=0)),
@@ -499,4 +663,66 @@ if view == "Model performance":
                         .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
         st.caption(f"Dashed line: overall rate ({base:.0%}). Rates fall from left to right, so the ranking puts real buyers first.")
         seg_rate = snap_df.groupby("segment")["label"].agg(["size", "mean"]).reindex(SEG_ORDER)
+        if upgrade_focus:
+            st.caption("These figures always use the likelihood ranking (top customers by score), whether or not Upgrade focus is on.")
         st.markdown("**Actual repeat rate by tier:** " + " · ".join(f"{s} {r['mean']:.0%}" for s, r in seg_rate.dropna().iterrows()))
+
+# ---------------------------------------------------------------- how it works
+if view == "How it works":
+    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>How it works</div>"
+                "<div class='section-sub'>What the app does, where the numbers come from, and what it cannot tell you</div>",
+                unsafe_allow_html=True)
+    steps = [("1 · Score", "Every customer who bought in the last 90 days gets a <b>likelihood to buy again</b> in the next 30 days, "
+              "from a machine-learning model that learned from past customer behaviour."),
+             ("2 · Group", "Customers are split into three tiers by that likelihood: <b>Loyal</b> (top), <b>Promising</b> (middle) "
+              "and <b>Occasional</b> (bottom). You set the cut-offs in the sidebar."),
+             ("3 · Act", "Each tier gets its own goal and actions, and your contact capacity decides who your team reaches first. "
+              "Turn on <b>Upgrade focus</b> to spend it on Promising customers.")]
+    cs = st.columns(3, gap="medium")
+    for col, (h, t) in zip(cs, steps):
+        col.markdown(f"<div class='howto'><h4>{h}</h4>{t}</div>", unsafe_allow_html=True)
+
+    tier_rates = ""
+    if label_complete:
+        r = snap_df.groupby("segment")["label"].mean().reindex(SEG_ORDER)
+        tier_rates = (f" On {when:%d %b %Y} the tiers really did behave differently: "
+                      + ", ".join(f"<b>{r[n]:.0%}</b> of {n}" for n in SEG_ORDER if pd.notna(r[n])) + " customers bought again.")
+    feats = "".join(f"<li>{FRIENDLY[f]}</li>" for f in config.FEATURES)
+    faq = [
+        ("What is the likelihood score?",
+         "The model's estimate of the chance that a customer places at least one more order in the 30 days after the prediction date. "
+         "70% means: of 100 customers who look like this one, about 70 usually come back within a month."),
+        ("What is the score based on?",
+         f"Only each customer's own purchases in the 90 days before the prediction date. No demographics, no personal data:<ul>{feats}</ul>"
+         "The number of orders matters most, followed by days since the last purchase, how long they have been a customer, and spend."),
+        ("How are the tiers decided?",
+         f"By the likelihood score alone. Right now: <b>Loyal</b> ≥ {tier_hi:.0%}, <b>Promising</b> {tier_lo:.0%}–{tier_hi:.0%}, "
+         f"<b>Occasional</b> below {tier_lo:.0%}. The defaults (80% and 30%) mark where customers buy back almost always "
+         "and where they rarely do. Move the sliders to match your budget." + tier_rates),
+        ("How accurate is it?",
+         "The model was trained on Mar–Sep 2011 and tested once, on November 2011, on customers it had never seen. "
+         "Of the top 10% it ranked highest, <b>86%</b> bought again, against <b>43%</b> of all customers: about <b>2× better</b> than "
+         "picking at random. It also clearly beat a simple “most recent buyers first” rule. See the <b>Model performance</b> tab for any date "
+         "with known outcomes. It is a ranking tool, not a guarantee: some high scorers will not buy."),
+        ("What does “orders to next tier” mean?",
+         "A what-if estimate. The app adds 1, 2, 3… orders at the customer's usual basket size to their history and re-scores them. "
+         "The first number that lifts them over the next cut-off is shown. “Quick wins” need just one more order."),
+        ("Why does the contact list start with Loyal customers?",
+         "By default the list is ranked by likelihood, so the customers most likely to buy, and worth keeping, come first. "
+         "To grow the base instead, turn on <b>Upgrade focus</b>: the list then goes to Promising customers, closest to Loyal first."),
+        ("Will the suggested offers make customers buy?",
+         "Not necessarily. The model predicts who is likely to buy, not who will respond to an offer. The suggested actions are "
+         "sensible retail rules. To prove they work, keep a small random group with no offer and compare the two."),
+        ("Does uploading my file retrain the model?",
+         "No. Your file is cleaned (cancelled invoices, returns, non-product lines and rows without a customer ID are removed), turned into the same features "
+         "and scored with the model trained on UCI Online Retail. Nothing is stored after you close the page."),
+        ("Will it work for my shop?",
+         "It learned from one UK online gift retailer in 2011, so treat scores on other data as a starting point. If the actual "
+         "outcomes are in your file, the Model performance tab shows how well it ranks your customers. For long-term use, "
+         "retrain it on your own history."),
+    ]
+    section("Common questions")
+    for q, a in faq:
+        with st.expander(q):
+            st.markdown(f"<div style='font-size:.92rem;color:#334155'>{a}</div>", unsafe_allow_html=True)
+    st.caption("Data: Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository, CC BY 4.0.")
