@@ -1,0 +1,27 @@
+{
+  "Random Forest": {
+    "params": {
+      "clf__n_estimators": 200,
+      "clf__max_depth": 10,
+      "clf__min_samples_leaf": 20
+    },
+    "threshold": 0.2525522539799191
+  },
+  "Logistic Regression": {
+    "params": {
+      "clf__C": 10.0,
+      "clf__class_weight": null
+    },
+    "threshold": 0.2675164416940284
+  },
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary",
+    "avg_order_value",
+    "total_quantity",
+    "n_unique_products",
+    "customer_age_days",
+    "is_uk"
+  ]
+}
