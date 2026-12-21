@@ -115,6 +115,8 @@ section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="tr
 /* keep the sidebar re-open button reachable even with the header hidden */
 [data-testid="stExpandSidebarButton"] { position: fixed !important; top: 14px; left: 14px; z-index: 1000; width: 38px; height: 38px;
   background: #fff !important; border: 1px solid #E5EAF0 !important; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,42,67,.10); align-items: center; justify-content: center; }
+.st-key-howto button { background: #fff; border: 1px solid #CBD5E1; color: #0F2A43; margin-top: 8px; }
+.st-key-howto button:hover { border-color: #0E8F83; color: #0E8F83; background: #F3FBFA; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -425,7 +427,9 @@ eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Loyal']:,}</b> Loyal custo
 eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Occasional']:,}</b> Occasional customers (bottom tier) get free messages only</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- navigation
-view = st.segmented_control("View", ["Overview", "Action plan", "Model performance", "How it works"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
+view = st.segmented_control("View", ["Overview", "Action plan", "Model performance"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
+show_howto = st.sidebar.button("ⓘ  How it works", key="howto", width="stretch",
+                               help="What the score means, how tiers are set, and how accurate the model is")
 st.sidebar.markdown(f"<div class='context'>Data: <b>{data_label}</b><br>Prediction date: <b>{when:%d %b %Y}</b><br>"
                     f"Model: <b>{model_name}</b>, trained on UCI Online Retail (Mar–Sep 2011), tested on Nov 2011</div>", unsafe_allow_html=True)
 st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
@@ -501,7 +505,7 @@ if view == "Overview":
                 + ("." if upgrade_focus else "; turn on Upgrade focus in the sidebar to give them the whole list."))
         show_list(up_df, ["priority", "CustomerID", "orders_to_next_level", "probability", "suggested_action", "contact",
                           "recency_days", "monetary"], "upgrade", "upgrade_list")
-    st.caption("New here? The **How it works** tab explains the score, the tiers and how accurate the model is.")
+    st.caption("New here? **ⓘ How it works** in the sidebar explains the score, the tiers and how accurate the model is.")
 
 # ---------------------------------------------------------------- action plan
 if view == "Action plan":
@@ -668,9 +672,9 @@ if view == "Model performance":
         st.markdown("**Actual repeat rate by tier:** " + " · ".join(f"{s} {r['mean']:.0%}" for s, r in seg_rate.dropna().iterrows()))
 
 # ---------------------------------------------------------------- how it works
-if view == "How it works":
-    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>How it works</div>"
-                "<div class='section-sub'>What the app does, where the numbers come from, and what it cannot tell you</div>",
+@st.dialog("How it works", width="large")
+def how_it_works():
+    st.markdown("<div class='section-sub'>What the app does, where the numbers come from, and what it cannot tell you</div>",
                 unsafe_allow_html=True)
     steps = [("1 · Score", "Every customer who bought in the last 90 days gets a <b>likelihood to buy again</b> in the next 30 days, "
               "from a machine-learning model that learned from past customer behaviour."),
@@ -726,3 +730,7 @@ if view == "How it works":
         with st.expander(q):
             st.markdown(f"<div style='font-size:.92rem;color:#334155'>{a}</div>", unsafe_allow_html=True)
     st.caption("Data: Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository, CC BY 4.0.")
+
+
+if show_howto:
+    how_it_works()
