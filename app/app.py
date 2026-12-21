@@ -60,7 +60,7 @@ section[data-testid="stSidebar"] .block-container, section[data-testid="stSideba
 .effect { background: #fff; border: 1px solid #E5EAF0; border-radius: 8px; padding: 6px 10px; font-size: .82rem; color: #334155; margin: -6px 0 8px; }
 .effect b { color: #0F2A43; }
 .st-key-view button { padding: 6px 18px; font-weight: 600; }
-.context { color: #64748B; font-size: .88rem; margin: 8px 0 14px; }
+.context { color: #64748B; font-size: .78rem; line-height: 1.5; margin: 14px 0 4px; border-top: 1px solid #E5EAF0; padding-top: 10px; }
 .context b { color: #0F2A43; }
 .kpi { background: #fff; border: 1px solid #E5EAF0; border-top: 4px solid var(--a); border-radius: 14px; padding: 14px 18px; height: 100%; }
 .kpi .l { font-size: .76rem; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
@@ -288,14 +288,18 @@ if prev - pd.Timedelta(days=90) >= first.normalize():
 
 eff_date.markdown(f"<div class='effect'>Scores <b>{len(snap_df):,}</b> customers active {when - pd.Timedelta(days=90):%d %b}–{when - pd.Timedelta(days=1):%d %b %Y} "
                   f"on buying between <b>{when:%d %b}</b> and <b>{when + pd.Timedelta(days=29):%d %b %Y}</b>.</div>", unsafe_allow_html=True)
-eff_contact.markdown(f"<div class='effect'>→ priority list of <b>{n_contact:,}</b> customers (most likely buyers first)</div>", unsafe_allow_html=True)
+cap_split = snap_df.loc[snap_df.contact, "segment"].value_counts().reindex(SEG_ORDER, fill_value=0)
+eff_contact.markdown(f"<div class='effect'>→ priority list of <b>{n_contact:,}</b> customers, most likely first:<br>"
+                     f"<b>{cap_split['Loyal']:,}</b> Loyal · <b>{cap_split['Promising']:,}</b> Promising · <b>{cap_split['Occasional']:,}</b> Occasional</div>",
+                     unsafe_allow_html=True)
 eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Loyal']:,}</b> Loyal customers (top tier) get reminders, not discounts</div>", unsafe_allow_html=True)
 eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Occasional']:,}</b> Occasional customers (bottom tier) get free messages only</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- navigation
 view = st.segmented_control("View", ["Overview", "Action plan", "Model performance"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
-st.markdown(f"<div class='context'>Data: <b>{data_label}</b> · prediction date <b>{when:%d %b %Y}</b> · "
-            f"model: <b>{model_name}</b> trained on UCI Online Retail (Mar–Sep 2011), tested on Nov 2011</div>", unsafe_allow_html=True)
+st.sidebar.markdown(f"<div class='context'>Data: <b>{data_label}</b><br>Prediction date: <b>{when:%d %b %Y}</b><br>"
+                    f"Model: <b>{model_name}</b>, trained on UCI Online Retail (Mar–Sep 2011), tested on Nov 2011</div>", unsafe_allow_html=True)
+st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- overview
 if view == "Overview":
@@ -322,7 +326,7 @@ if view == "Overview":
         st.altair_chart((bars + txt).properties(height=250).configure_view(strokeWidth=0)
                         .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
     with right:
-        section("Likelihood distribution", "Dashed lines mark the tier cut-offs")
+        section("Likelihood distribution", "Dashed lines: tier cut-offs · blue line: where your contact list starts")
         dist = snap_df.assign(bin=(snap_df.probability.clip(0, 0.9999) * 20).astype(int) / 20)
         dist = dist.groupby(["bin", "segment"]).size().rename("customers").reset_index()
         dist["bin2"], dist["zero"] = dist["bin"] + 0.046, 0
@@ -332,7 +336,11 @@ if view == "Overview":
             color=alt.Color("segment:N", scale=alt.Scale(domain=SEG_ORDER, range=[SEG_COLOR[s] for s in SEG_ORDER]), legend=None),
             tooltip=["segment", "customers"])
         rules = alt.Chart(pd.DataFrame({"x": [tier_lo, tier_hi]})).mark_rule(strokeDash=[4, 4], color=NAVY).encode(x="x:Q")
-        st.altair_chart((ch + rules).properties(height=250).configure_view(strokeWidth=0)
+        cut_p = float(snap_df.loc[snap_df.contact, "probability"].min())
+        cline = alt.Chart(pd.DataFrame({"x": [cut_p], "t": [f"contact list ≥ {cut_p:.0%}"]}))
+        cl = cline.mark_rule(color="#2C7FB8", strokeWidth=2.5).encode(x="x:Q") + cline.mark_text(
+            align="left", dx=5, dy=-6, color="#2C7FB8", fontWeight=700, fontSize=12).encode(x="x:Q", y=alt.value(8), text="t:N")
+        st.altair_chart((ch + rules + cl).properties(height=250).configure_view(strokeWidth=0)
                         .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
 
     section("Priority contact list", f"The {n_contact:,} customers your team can reach, most likely buyers first, with each one's next step")
@@ -354,9 +362,8 @@ if view == "Overview":
 
 # ---------------------------------------------------------------- action plan
 if view == "Action plan":
-    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>Move customers up a tier, and keep the Loyal ones there</div>"
-                "<div class='section-sub'>Each tier has one goal, specific actions and the numbers behind them. The gap is the model's estimate of how many "
-                "more orders a customer needs to reach the next tier (an estimate, not a guarantee).</div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>Action plan</div>"
+                f"<div class='section-sub'>Recommended actions by tier · {when:%d %b %Y}</div>", unsafe_allow_html=True)
     quick = int((snap_df.orders_to_next_level == 1).sum())
     c = st.columns(4)
     kpi(c[0], "Customers to move up", f"{len(snap_df) - counts['Loyal']:,}", "Promising and Occasional", AMBER)
@@ -368,6 +375,24 @@ if view == "Action plan":
         kpi(c[3], "Moved up last month", f"{up_rate:.0%}", f"of Promising and Occasional customers on {prev:%d %b %Y}", "#2C7FB8")
     else:
         kpi(c[3], "Moved up last month", "—", "needs a month of earlier data", "#2C7FB8")
+
+    in_list = snap_df.loc[snap_df.contact]
+    st.markdown(f"<div class='section-title'>Your contact capacity: {n_contact:,} customers (top {top_pct}%)</div>"
+                "<div class='section-sub'>Customers your priority list reaches in each tier</div>",
+                unsafe_allow_html=True)
+    cc = st.columns(3, gap="medium")
+    for col, name in zip(cc, SEG_ORDER):
+        g_all = snap_df[snap_df.segment == name]
+        g_in = in_list[in_list.segment == name]
+        act = SEG[name][4]
+        cover = len(g_in) / max(len(g_all), 1)
+        extra = f" · {g_in.label.mean():.0%} of them actually bought" if (label_complete and len(g_in)) else ""
+        col.markdown(f"<div class='kpi' style='--a:{SEG_COLOR[name]}'><div class='l'>{TIER[name]} · {name}</div>"
+                     f"<div class='v'>{len(g_in):,} <span style='font-size:1rem;color:#64748B;font-weight:600'>of {len(g_all):,} ({cover:.0%})</span></div>"
+                     f"<div class='s'>{act} for these customers{extra}</div></div>", unsafe_allow_html=True)
+    left_over = counts["Promising"] - int((in_list.segment == "Promising").sum())
+    if left_over > 0:
+        st.caption(f"{left_over:,} Promising customers are outside your capacity. Raise the contact list size, or send them a cheaper automated offer.")
 
     def stat(v, lbl):
         return f"<div><b>{v}</b><span>{lbl}</span></div>"
@@ -399,6 +424,8 @@ if view == "Action plan":
             else:
                 lap = int((g.frequency >= 2).sum())
                 gap += f"<br><b>{lap:,}</b> lapsing regulars (2+ orders) · <b>{n - lap:,}</b> one-time buyers"
+        n_in = int(((snap_df.segment == name) & snap_df.contact).sum())
+        gap += f"<br>In your contact list: <b>{n_in:,}</b> of {n:,}"
         foot = ""
         if movement is not None and name in movement.index and movement.loc[name, "Customers"] > 0:
             m = movement.loc[name]
@@ -418,9 +445,7 @@ if view == "Action plan":
     for col, name in zip(cols, SEG_ORDER):
         col.markdown(card(name), unsafe_allow_html=True)
     st.markdown("")
-    st.info("**Spend where it can change behaviour.** Loyal customers (top tier) mostly buy anyway, so they get reminders, not discounts. "
-            "Offers go to Promising customers (middle tier), where they are most likely to tip the decision. Occasional customers (bottom tier) get free, automated messages only. "
-            "Change the tier cut-offs in the sidebar.", icon="💡")
+    st.caption("Order gaps are model estimates. Adjust tier cut-offs and contact capacity in the sidebar.")
     if movement is not None:
         with st.expander(f"How customers moved between tiers, {prev:%b} → {when:%b %Y}"):
             mt = movement.copy()
