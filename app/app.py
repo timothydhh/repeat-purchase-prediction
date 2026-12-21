@@ -201,7 +201,7 @@ with st.sidebar:
     st.markdown("<div class='logo'><div class='mark'>🛒</div><div><div class='name'>Repeat Purchase Predictor</div>"
                 "<div class='tag'>Customer retention planner</div></div></div>", unsafe_allow_html=True)
 
-    st.markdown("<div class='step'>1 · Your transactions</div>", unsafe_allow_html=True)
+    st.markdown("<div class='step'>1 · Data source</div>", unsafe_allow_html=True)
     source = st.radio("Data source", ["Use sample data", "Upload a CSV or Excel file"], label_visibility="collapsed",
                       help="Sample data = the UCI Online Retail transactions the model was built on.")
     if source.startswith("Upload"):
@@ -233,18 +233,18 @@ with st.sidebar:
     default_idx = list(months).index(pd.Timestamp("2011-11-01")) if pd.Timestamp("2011-11-01") in months else len(months) - 1
 
     st.markdown("<div class='step'>2 · Prediction date</div>", unsafe_allow_html=True)
-    snap = st.selectbox("Predict purchases from", months, index=default_idx, format_func=lambda d: d.strftime("%d %b %Y"),
+    snap = st.selectbox("**Prediction date**", months, index=default_idx, format_func=lambda d: d.strftime("%d %b %Y"),
                         help="Customers who bought in the 90 days before this date are scored on their chance of buying again in the 30 days after it.")
     eff_date = st.empty()
 
     st.markdown("<div class='step'>3 · Campaign settings</div>", unsafe_allow_html=True)
-    top_pct = st.slider("How many customers can your team contact?", 5, 50, 10, step=5, format="%d%%",
+    top_pct = st.slider("**Contact capacity** · % of customers your team can contact", 5, 50, 10, step=5, format="%d%%",
                         help="Your campaign capacity. The app picks this share of customers, most likely buyers first, as the priority contact list.")
     eff_contact = st.empty()
-    tier_hi = st.slider("Loyal (top tier) from likelihood", 50, 95, 80, step=5, format="%d%%",
+    tier_hi = st.slider("**Loyal threshold** · top tier starts at this likelihood", 50, 95, 80, step=5, format="%d%%",
                         help="Customers at or above this likelihood buy anyway, so they get a reminder, not a discount.") / 100
     eff_hi = st.empty()
-    tier_lo = st.slider("Occasional (bottom tier) below likelihood", 5, 50, 30, step=5, format="%d%%",
+    tier_lo = st.slider("**Occasional threshold** · bottom tier is below this likelihood", 5, 50, 30, step=5, format="%d%%",
                         help="Below this likelihood, offers rarely pay off. These customers only get free, automated messages.") / 100
     tier_lo = min(tier_lo, tier_hi - 0.05)
     eff_lo = st.empty()
@@ -397,35 +397,45 @@ if view == "Action plan":
     def stat(v, lbl):
         return f"<div><b>{v}</b><span>{lbl}</span></div>"
 
-    def card(name):
+    def card(name, only_list):
         lvl, nm, col, bg, act, who, goal, strat = SEG[name]
-        g = snap_df[snap_df.segment == name]
+        g_all = snap_df[snap_df.segment == name]
+        g = g_all[g_all.contact] if only_list else g_all
         n = len(g)
         rng = {"Loyal": f"≥ {tier_hi:.0%}", "Promising": f"{tier_lo:.0%} – {tier_hi:.0%}", "Occasional": f"< {tier_lo:.0%}"}[name]
-        stats = (stat(f"{n:,}", f"customers · {n / len(snap_df):.0%}") + stat(f"{g.probability.mean():.0%}" if n else "—", "avg likelihood")
-                 + stat(f"{g.label.mean():.0%}" if (label_complete and n) else "—", "actually bought again")
-                 + stat(f"{g.frequency.median():.0f}" if n else "—", "median orders (90d)")
-                 + stat(f"£{g.monetary.median():,.0f}" if n else "—", "median spend (90d)")
-                 + stat(f"{g.recency_days.median():.0f} d" if n else "—", "median days since last order"))
+        share = f"{n / max(len(g_all), 1):.0%} of tier" if only_list else f"{n / len(snap_df):.0%} of all"
+        stats = (stat(f"{n:,}", f"customers ({share})") + stat(f"{g.probability.mean():.0%}" if n else "—", "avg likelihood")
+                 + stat(f"{g.label.mean():.0%}" if (label_complete and n) else "—", "bought again")
+                 + stat(f"{g.frequency.median():.0f}" if n else "—", "median orders")
+                 + stat(f"£{g.monetary.median():,.0f}" if n else "—", "median spend")
+                 + stat(f"{g.recency_days.median():.0f} d" if n else "—", "since last order"))
         if name == "Loyal":
             at_risk = int((g.probability < tier_hi + 0.05).sum())
             gap = (f"<b>{at_risk:,}</b> are within 5 points of the cut-off: remind them first.<br>"
-                   f"Median <b>{g.n_unique_products.median():.0f}</b> different products per customer.") if n else "No customers in this tier."
+                   f"Median <b>{g.n_unique_products.median():.0f}</b> different products per customer.") if n else (
+                   "None of this tier is in your contact list." if only_list else "No customers in this tier.")
         else:
             k = g.orders_to_next_level
             q = int((k == 1).sum())
             target = "Loyal" if name == "Promising" else "Promising"
-            gap = (f"To reach {target}: median <b>{k.median():.0f} more order{'s' if k.median() != 1 else ''}</b> · "
-                   f"<b>{q:,}</b> quick wins (1 order away)") if k.notna().any() else f"To reach {target}: more than 6 orders for most"
-            if name == "Promising":
+            if only_list and n == 0:
+                gap = "None of this tier is in your contact list."
+            elif k.notna().any():
+                gap = (f"To reach {target}: median <b>{k.median():.0f} more order{'s' if k.median() != 1 else ''}</b> · "
+                       f"<b>{q:,}</b> quick wins (1 order away)")
+            else:
+                gap = f"To reach {target}: more than 6 orders for most"
+            if n == 0:
+                pass
+            elif name == "Promising":
                 mid = (tier_hi + tier_lo) / 2
                 close = int((g.probability >= mid).sum())
                 gap += f"<br><b>{close:,}</b> close to Loyal (≥ {mid:.0%}) · <b>{n - close:,}</b> further away"
             else:
                 lap = int((g.frequency >= 2).sum())
                 gap += f"<br><b>{lap:,}</b> lapsing regulars (2+ orders) · <b>{n - lap:,}</b> one-time buyers"
-        n_in = int(((snap_df.segment == name) & snap_df.contact).sum())
-        gap += f"<br>In your contact list: <b>{n_in:,}</b> of {n:,}"
+        n_in = int(g_all.contact.sum())
+        gap += f"<br>In your contact list: <b>{n_in:,}</b> of {len(g_all):,}"
         foot = ""
         if movement is not None and name in movement.index and movement.loc[name, "Customers"] > 0:
             m = movement.loc[name]
@@ -433,17 +443,19 @@ if view == "Action plan":
             if name != "Occasional":
                 parts.append(f"<b>{m['Moved down']:.0%}</b> moved down")
             parts.append(f"<b>{m['Stopped buying']:.0%}</b> stopped buying")
-            foot = f"<div class='foot'><span>Last month ({prev:%b}): " + " · ".join(parts) + "</span></div>"
+            foot = f"<div class='foot'><span>Last month ({prev:%b}, whole tier): " + " · ".join(parts) + "</span></div>"
         lis = "".join(f"<li>{x}</li>" for x in strat)
         return (f"<div class='seg' style='--c:{col};--bg:{bg}'><span class='badge'>Likelihood {rng} · {act}</span>"
                 f"<div class='tierlbl'>{TIER[nm]}</div><div class='nm'>{nm}</div><div class='who'>{who}</div><div class='stats'>{stats}</div>"
                 f"<div class='goal'>🎯 {goal}</div><div class='gap'>{gap}</div>"
                 f"<div class='goal' style='margin-top:10px'>Strategies</div><ul>{lis}</ul>{foot}</div>")
 
-    st.markdown("")
+    st.markdown("<div class='section-title'>Tier details</div>", unsafe_allow_html=True)
+    scope = st.segmented_control("Show details for", ["Whole tier", "My contact list only"], default="Whole tier", key="scope") or "Whole tier"
+    only_list = scope != "Whole tier"
     cols = st.columns(3, gap="medium")
     for col, name in zip(cols, SEG_ORDER):
-        col.markdown(card(name), unsafe_allow_html=True)
+        col.markdown(card(name, only_list), unsafe_allow_html=True)
     st.markdown("")
     st.caption("Order gaps are model estimates. Adjust tier cut-offs and contact capacity in the sidebar.")
     if movement is not None:
