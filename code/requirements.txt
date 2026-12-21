@@ -1,0 +1,15 @@
+# Exact versions used to produce results/ (Python 3.13.18; see results/run_info.json).
+# Python 3.12 or newer is required: numpy 2.5 has no wheels for Python 3.11 or older.
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2
+joblib==1.6.0
+openpyxl==3.1.5          # reads the original .xlsx file
+# notebook execution and tests
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+pytest==9.1.1
