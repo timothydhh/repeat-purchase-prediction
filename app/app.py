@@ -32,69 +32,102 @@ FRIENDLY = {"recency_days": "Days since last purchase", "frequency": "Number of 
             "total_quantity": "Units bought (90 days)", "n_unique_products": "Distinct products (90 days)",
             "customer_age_days": "Days since first purchase", "is_uk": "UK customer"}
 
+
+
+NAVY, TEAL, AMBER, SLATE, INK, MUTED = "#0F2A43", "#0E8F83", "#E3A21A", "#94A3B8", "#1F2937", "#64748B"
+
 import altair as alt  # noqa: E402
 
 NAVY, TEAL, AMBER, SLATE, INK, MUTED = "#0F2A43", "#0E8F83", "#E3A21A", "#94A3B8", "#1F2937", "#64748B"
+SAMPLE = HERE / "sample_transactions_uci_2010_2011.csv"
 
 st.set_page_config(page_title="Repeat Purchase Predictor", page_icon="🛒", layout="wide", initial_sidebar_state="expanded")
 
 st.markdown("""
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-html, body, [class*="css"], .stMarkdown, .stText, button, input, label, textarea, select { font-family: 'Inter', sans-serif !important; }
+html, body, [class*="css"], .stMarkdown, button, input, label, textarea, select { font-family: 'Inter', sans-serif !important; }
 #MainMenu, footer, [data-testid="stDecoration"], [data-testid="stToolbar"] { display: none !important; }
 header[data-testid="stHeader"] { background: transparent; height: 0; }
-.block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1320px; }
+.block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1340px; }
 section[data-testid="stSidebar"] { background: #F6F8FB; border-right: 1px solid #E5EAF0; }
-section[data-testid="stSidebar"] h3 { font-size: 0.78rem; letter-spacing: .08em; text-transform: uppercase; color: #64748B; margin: 1.1rem 0 .2rem; }
-.hero { background: linear-gradient(120deg, #0F2A43 0%, #12405E 55%, #0E8F83 120%); border-radius: 18px; padding: 26px 32px; color: #fff;
-        display: flex; justify-content: space-between; align-items: center; gap: 24px; box-shadow: 0 10px 30px rgba(15,42,67,.18); }
-.hero .brand { display: flex; align-items: center; gap: 16px; }
-.hero .logo { width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 28px; }
-.hero h1 { font-size: 1.75rem; font-weight: 800; margin: 0; padding: 0; color: #fff; letter-spacing: -.01em; }
-.hero p { margin: 2px 0 0; color: #C9DDEA; font-size: .98rem; }
-.hero .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.chip { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 6px 12px; border-radius: 999px; font-size: .85rem; white-space: nowrap; }
-div[role="radiogroup"]:has(> label) { gap: 6px; }
-.st-key-view div[role="radiogroup"] { background: #EEF2F6; padding: 5px; border-radius: 12px; display: inline-flex; margin: 18px 0 6px; }
-.st-key-view div[role="radiogroup"] > label { padding: 8px 18px; border-radius: 9px; margin: 0 !important; cursor: pointer; }
-.st-key-view div[role="radiogroup"] > label > div:first-child { display: none; }
-.st-key-view div[role="radiogroup"] > label:has(input:checked) { background: #fff; box-shadow: 0 1px 4px rgba(15,42,67,.15); }
-.st-key-view div[role="radiogroup"] > label:has(input:checked) p { color: #0F2A43; font-weight: 700; }
-.st-key-view div[role="radiogroup"] p { font-size: .95rem; color: #475569; font-weight: 500; }
-.kpi { background: #fff; border: 1px solid #E5EAF0; border-radius: 14px; padding: 16px 18px; height: 100%; box-shadow: 0 1px 2px rgba(15,42,67,.04); }
-.kpi .l { font-size: .8rem; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.kpi .v { font-size: 1.9rem; font-weight: 800; color: #0F2A43; margin-top: 4px; line-height: 1.15; }
-.kpi .s { font-size: .85rem; color: #64748B; margin-top: 4px; }
-.kpi.accent { border-top: 4px solid var(--a); }
-.section-title { font-size: 1.15rem; font-weight: 700; color: #0F2A43; margin: 22px 0 2px; }
-.section-sub { color: #64748B; font-size: .92rem; margin-bottom: 10px; }
-.tier { border-radius: 16px; border: 1px solid #E5EAF0; padding: 20px 22px; background: #fff; height: 100%; position: relative; overflow: hidden; }
-.tier:before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--c); }
-.tier .badge { display: inline-block; color: var(--c) !important; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c); background: var(--bg); padding: 4px 10px; border-radius: 999px; }
-.tier .act { font-size: 1.35rem; font-weight: 800; color: #0F2A43; margin: 12px 0 4px; }
-.tier .why { color: #64748B; font-size: .9rem; min-height: 2.6em; }
-.tier .big { font-size: 2.2rem; font-weight: 800; color: #0F2A43; margin-top: 12px; }
-.tier .big span { font-size: 1rem; font-weight: 600; color: #64748B; }
-.tier .row { display: flex; justify-content: space-between; border-top: 1px dashed #E5EAF0; padding: 8px 0 0; margin-top: 8px; font-size: .9rem; color: #475569; }
-.tier .row b { color: #0F2A43; }
-.result { border-radius: 16px; padding: 22px 24px; background: #fff; border: 1px solid #E5EAF0; border-left: 8px solid var(--c); }
-.result .p { font-size: 3rem; font-weight: 800; color: #0F2A43; line-height: 1; }
-.result .t { margin-top: 10px; font-size: 1.15rem; font-weight: 700; color: var(--c); }
-.result ul { margin: 12px 0 0 1.1em; color: #475569; }
-.stDownloadButton button, .stFormSubmitButton button { border-radius: 10px; font-weight: 600; }
+section[data-testid="stSidebar"] .block-container, section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 1.2rem; }
+.logo { display: flex; align-items: center; gap: 10px; margin: -6px 0 6px; }
+.logo .mark { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0F2A43, #0E8F83); display: grid; place-items: center; color: #fff; font-size: 20px; }
+.logo .name { font-weight: 800; color: #0F2A43; font-size: 1.02rem; line-height: 1.1; }
+.logo .tag { color: #64748B; font-size: .76rem; }
+.step { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: #0E8F83; font-weight: 700; margin: 18px 0 2px; }
+.effect { background: #fff; border: 1px solid #E5EAF0; border-radius: 8px; padding: 6px 10px; font-size: .82rem; color: #334155; margin: -6px 0 8px; }
+.effect b { color: #0F2A43; }
+.st-key-view button { padding: 6px 18px; font-weight: 600; }
+.context { color: #64748B; font-size: .88rem; margin: 8px 0 14px; }
+.context b { color: #0F2A43; }
+.kpi { background: #fff; border: 1px solid #E5EAF0; border-top: 4px solid var(--a); border-radius: 14px; padding: 14px 18px; height: 100%; }
+.kpi .l { font-size: .76rem; color: #64748B; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.kpi .v { font-size: 1.8rem; font-weight: 800; color: #0F2A43; margin-top: 4px; line-height: 1.15; }
+.kpi .s { font-size: .83rem; color: #64748B; margin-top: 4px; }
+.section-title { font-size: 1.12rem; font-weight: 700; color: #0F2A43; margin: 22px 0 2px; }
+.section-sub { color: #64748B; font-size: .9rem; margin-bottom: 10px; }
+.seg { border-radius: 16px; border: 1px solid #E5EAF0; background: #fff; padding: 18px 20px; height: 100%; position: relative; overflow: hidden; }
+.seg:before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--c); }
+.seg .badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c) !important; background: var(--bg); padding: 4px 10px; border-radius: 999px; }
+.seg .nm { font-size: 1.3rem; font-weight: 800; color: #0F2A43; margin: 10px 0 2px; }
+.seg .who { color: #64748B; font-size: .86rem; min-height: 2.4em; }
+.seg .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+.seg .stats div { background: #F6F8FB; border-radius: 10px; padding: 8px 10px; }
+.seg .stats b { display: block; font-size: 1.15rem; color: #0F2A43; }
+.seg .stats span { font-size: .72rem; color: #64748B; }
+.seg .goal { font-weight: 700; color: #0F2A43; font-size: .95rem; margin-top: 4px; }
+.seg .gap { font-size: .86rem; color: #334155; background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+.seg ul { margin: 6px 0 4px 1.05em; padding: 0; color: #334155; font-size: .86rem; }
+.seg li { margin-bottom: 3px; }
+.seg .foot { border-top: 1px dashed #E5EAF0; margin-top: 10px; padding-top: 8px; font-size: .82rem; color: #475569; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.seg .foot b { color: #0F2A43; }
+.howto { border-radius: 16px; border: 1px dashed #CBD5E1; background: #F8FAFC; padding: 18px 20px; height: 100%; font-size: .88rem; color: #334155; }
+.howto h4 { margin: 0 0 6px; color: #0F2A43; font-size: 1rem; }
+.stDownloadButton button, .stButton button { border-radius: 10px; font-weight: 600; }
 [data-testid="stDataFrame"] { border: 1px solid #E5EAF0; border-radius: 12px; }
 </style>
 """, unsafe_allow_html=True)
 
 
 def kpi(col, label, value, sub="", accent=TEAL):
-    col.markdown(f"<div class='kpi accent' style='--a:{accent}'><div class='l'>{label}</div><div class='v'>{value}</div><div class='s'>{sub}</div></div>",
+    col.markdown(f"<div class='kpi' style='--a:{accent}'><div class='l'>{label}</div><div class='v'>{value}</div><div class='s'>{sub}</div></div>",
                  unsafe_allow_html=True)
 
 
 def section(title, sub=""):
     st.markdown(f"<div class='section-title'>{title}</div>" + (f"<div class='section-sub'>{sub}</div>" if sub else ""), unsafe_allow_html=True)
+
+
+def plural(n, word):
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
+
+
+# ---------------------------------------------------------------- segments
+# level, name, colour, light background, short action, who, goal, strategies
+SEGMENTS = [
+    (3, "Loyal", "#0E8F83", "#E3F4F2", "Restock reminder", "Habitual buyers who reorder on their own.", "Keep them Loyal",
+     ["Restock reminder timed to their usual reorder gap", "Loyalty perks or early access instead of discounts (they buy anyway)",
+      "Personal check-in if their likelihood drops next month"]),
+    (2, "Upgrade-ready", "#2C7FB8", "#E4EFF8", "Bundle / volume offer", "Regular buyers just below Loyal.", "Move up to Loyal",
+     ["Bundle or volume-tier price that rewards the next order", "Recommend items related to what they already buy",
+      "Free delivery on their next order above their usual basket"]),
+    (1, "Developing", "#E3A21A", "#FDF3DE", "Spend-threshold incentive", "Occasional buyers with some purchase history.", "Move up to Upgrade-ready",
+     ["Spend-threshold incentive, e.g. 10% off above their average basket", "Personalised picks from categories they bought before",
+      "Reminder 3 to 4 weeks after their last order"]),
+    (0, "Lapsing", "#D9653B", "#FBE9E2", "Win-back message", "Bought two or more times, but have gone quiet.", "Win back to Developing",
+     ["One win-back message with a time-limited offer", "Ask why they stopped (short survey)", "Stop after one attempt if there is no response"]),
+    (0, "One-time", "#94A3B8", "#EEF2F6", "Welcome-back email", "Only one order in the last 90 days.", "Earn a second order cheaply",
+     ["Automated welcome-back email, no discount", "Show best-sellers related to their first purchase", "No paid outreach: the lowest return per £ spent"]),
+]
+SEG = {s[1]: s for s in SEGMENTS}
+SEG_ORDER = [s[1] for s in SEGMENTS]
+SEG_COLOR = {s[1]: s[2] for s in SEGMENTS}
+
+
+def segment(p, freq, hi, mid, lo):
+    return np.select([p >= hi, p >= mid, p >= lo, freq >= 2], ["Loyal", "Upgrade-ready", "Developing", "Lapsing"], "One-time")
 
 
 # ---------------------------------------------------------------- loading
@@ -111,12 +144,17 @@ def load_bundled() -> pd.DataFrame:
 
 
 @st.cache_data
-def load_uploaded(data: bytes, name: str) -> tuple[pd.DataFrame, dict]:
+def sample_bytes() -> bytes:
+    return SAMPLE.read_bytes() if SAMPLE.exists() else b""
+
+
+@st.cache_data
+def load_uploaded(data: bytes, name: str) -> pd.DataFrame:
     suffix = Path(name).suffix.lower()
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as fh:
         fh.write(data)
         path = fh.name
-    return clean_transactions(load_raw(path))
+    return clean_transactions(load_raw(path))[0]
 
 
 @st.cache_data
@@ -124,190 +162,278 @@ def snapshot_table(tx: pd.DataFrame, snapshot: pd.Timestamp) -> pd.DataFrame:
     return build_snapshot(tx, snapshot)
 
 
+@st.cache_data
+def orders_to_reach(feats: pd.DataFrame, targets: np.ndarray, model_name: str, max_k: int = 6) -> np.ndarray:
+    """Model what-if: fewest extra orders (1..max_k) that lift each customer's likelihood to its target.
+
+    Each extra order adds one order at the customer's average basket and makes the last purchase recent.
+    """
+    model = load_models()[0][model_name]
+    out = np.full(len(feats), np.nan)
+    f = feats["frequency"].clip(lower=1)
+    for k in range(1, max_k + 1):
+        X = feats.copy()
+        X["frequency"] = f + k
+        X["monetary"] = feats["monetary"] * (f + k) / f
+        X["total_quantity"] = feats["total_quantity"] * (f + k) / f
+        X["avg_order_value"] = X["monetary"] / X["frequency"]
+        X["recency_days"] = np.minimum(feats["recency_days"], 7)
+        p = model.predict_proba(X[config.FEATURES])[:, 1]
+        out = np.where(np.isnan(out) & (p >= targets), k, out)
+    return out
+
+
 if not (ART / "meta.json").exists():
     st.error("Model files not found. Run `python app/train_demo_models.py` first.")
     st.stop()
 models, meta = load_models()
 
-# ---------------------------------------------------------------- sidebar: settings
+# ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("<div style='font-size:1.15rem;font-weight:800;color:#0F2A43;margin-top:-8px'>Campaign settings</div>"
-                "<div style='color:#64748B;font-size:.85rem'>Choose the data, date and how many customers to act on.</div>", unsafe_allow_html=True)
-    st.markdown("### Data")
-    source = st.radio("Transaction data", ["Built-in sample (UCI Online Retail)", "Upload my own file"], label_visibility="collapsed")
+    st.markdown("<div class='logo'><div class='mark'>🛒</div><div><div class='name'>Repeat Purchase Predictor</div>"
+                "<div class='tag'>Customer retention planner</div></div></div>", unsafe_allow_html=True)
+
+    st.markdown("<div class='step'>1 · Your transactions</div>", unsafe_allow_html=True)
+    source = st.radio("Data source", ["Use sample data", "Upload a CSV or Excel file"], label_visibility="collapsed",
+                      help="Sample data = the UCI Online Retail transactions the model was built on.")
     if source.startswith("Upload"):
-        up = st.file_uploader("CSV or Excel with the Online Retail columns", type=["csv", "xlsx"])
+        up = st.file_uploader("Transaction file", type=["csv", "xlsx"], label_visibility="collapsed",
+                              help="One row per product line. Required columns: InvoiceNo, StockCode, Description, Quantity, "
+                                   "InvoiceDate, UnitPrice, CustomerID, Country. Include each customer's full purchase history: "
+                                   "'days since first purchase' is measured from your file.")
+        if SAMPLE.exists():
+            st.download_button("Download sample CSV (UCI Online Retail)", sample_bytes(), file_name=SAMPLE.name, mime="text/csv", width="stretch")
         if up is None:
-            st.info("Upload a transaction file (InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID, Country) to continue.")
+            st.info("Upload a transaction file in the sidebar to start. Need one? Download the sample CSV, then upload it.", icon="📄")
             st.stop()
-        tx, _ = load_uploaded(up.getvalue(), up.name)
+        try:
+            tx = load_uploaded(up.getvalue(), up.name)
+        except Exception as exc:  # noqa: BLE001
+            st.error(f"Could not read this file: {exc}")
+            st.stop()
+        data_label = up.name
     else:
         tx = load_bundled()
+        data_label = "UCI Online Retail sample"
+
     first, last = tx["InvoiceDate"].min(), tx["InvoiceDate"].max()
     months = pd.date_range((first + pd.Timedelta(days=90)).to_period("M").to_timestamp() + pd.offsets.MonthBegin(1),
                            last.normalize(), freq="MS")
+    if len(months) == 0:
+        st.error("The file needs at least 90 days of transactions before a scoring date.")
+        st.stop()
     default_idx = list(months).index(pd.Timestamp("2011-11-01")) if pd.Timestamp("2011-11-01") in months else len(months) - 1
-    st.markdown("### Scoring")
-    snap = st.selectbox("Scoring date", months, index=default_idx, format_func=lambda d: d.strftime("%d %b %Y"))
-    model_name = st.selectbox("Prediction model", ["Random Forest", "Logistic Regression"])
-    st.markdown("### Contact list")
-    top_pct = st.slider("Contact list size (% of customers)", 5, 50, 10, step=5)
-    st.markdown("### Action tiers")
-    tier_hi = st.slider("Reminder-only from (likelihood %)", 50, 95, 80, step=5) / 100
-    tier_lo = st.slider("Skip below (likelihood %)", 5, 50, 30, step=5) / 100
-    tier_lo = min(tier_lo, tier_hi)
-    st.caption(f"{len(tx):,} transaction lines · {first:%d %b %Y} – {last:%d %b %Y}")
+
+    st.markdown("<div class='step'>2 · Prediction date</div>", unsafe_allow_html=True)
+    snap = st.selectbox("Predict purchases from", months, index=default_idx, format_func=lambda d: d.strftime("%d %b %Y"),
+                        help="Customers who bought in the 90 days before this date are scored on their chance of buying again in the 30 days after it.")
+    eff_date = st.empty()
+
+    st.markdown("<div class='step'>3 · Campaign settings</div>", unsafe_allow_html=True)
+    top_pct = st.slider("How many customers can your team contact?", 5, 50, 10, step=5, format="%d%%",
+                        help="Your campaign capacity. The app picks this share of customers, most likely buyers first, as the priority contact list.")
+    eff_contact = st.empty()
+    tier_hi = st.slider("Treat customers as Loyal from likelihood", 50, 95, 80, step=5, format="%d%%",
+                        help="Customers at or above this likelihood buy anyway, so they get a reminder, not a discount.") / 100
+    eff_hi = st.empty()
+    tier_lo = st.slider("Stop paid offers below likelihood", 5, 50, 30, step=5, format="%d%%",
+                        help="Below this likelihood, offers rarely pay off. These customers only get free, automated messages.") / 100
+    tier_lo = min(tier_lo, tier_hi - 0.05)
+    eff_lo = st.empty()
+    with st.expander("Model"):
+        model_name = st.selectbox("Prediction model", ["Random Forest", "Logistic Regression"],
+                                  help="Both were tuned on the same data. Random Forest is the default.")
+        st.caption("Trained on the UCI Online Retail dataset (UK online gift retailer): Mar–Sep 2011 for training, "
+                   "Oct 2011 for tuning, Nov 2011 for the final test. Uploaded files are scored with this model, not retrained.")
 
 # ---------------------------------------------------------------- scoring
 model = models[model_name]
 thr = meta[model_name]["threshold"]
-snap_df = snapshot_table(tx, pd.Timestamp(snap))
+when = pd.Timestamp(snap)
+tier_mid = round((tier_hi + tier_lo) / 2, 3)
+snap_df = snapshot_table(tx, when)
 X = snap_df[config.FEATURES]
 snap_df = snap_df.assign(probability=model.predict_proba(X)[:, 1])
 snap_df = snap_df.sort_values("probability", ascending=False, kind="stable").reset_index(drop=True)
 snap_df.insert(0, "rank", np.arange(1, len(snap_df) + 1))
 n_contact = int(np.ceil(len(snap_df) * top_pct / 100))
 snap_df["contact"] = snap_df["rank"] <= n_contact
-TIERS = [("Top", "Restock reminder", "Likely to buy anyway. Send a low-cost reminder; no discount needed.", TEAL, "#E3F4F2"),
-         ("Middle", "Targeted offer", "Undecided. An incentive here is most likely to change the outcome.", AMBER, "#FDF3DE"),
-         ("Bottom", "Skip for now", "Unlikely to buy soon. Save the budget for better prospects.", SLATE, "#EEF2F6")]
-ACTION = {t: a for t, a, *_ in TIERS}
-COLOR = {t: c for t, _, _, c, _ in TIERS}
-snap_df["tier"] = np.where(snap_df["probability"] >= tier_hi, "Top", np.where(snap_df["probability"] >= tier_lo, "Middle", "Bottom"))
-snap_df["action"] = snap_df["tier"].map(ACTION)
-label_complete = pd.Timestamp(snap) + pd.Timedelta(days=30) <= last + pd.Timedelta(days=1)
-when = pd.Timestamp(snap)
+snap_df["segment"] = segment(snap_df.probability.to_numpy(), snap_df.frequency.to_numpy(), tier_hi, tier_mid, tier_lo)
+snap_df["level"] = snap_df.segment.map({s[1]: s[0] for s in SEGMENTS})
+snap_df["next_step"] = snap_df.segment.map({s[1]: s[4] for s in SEGMENTS})
+next_target = snap_df.segment.map({"Upgrade-ready": tier_hi, "Developing": tier_mid, "Lapsing": tier_lo, "One-time": tier_lo}).fillna(np.inf).to_numpy()
+snap_df["orders_to_next_level"] = orders_to_reach(snap_df[config.FEATURES], next_target, model_name)
+label_complete = when + pd.Timedelta(days=30) <= last + pd.Timedelta(days=1)
+counts = snap_df.segment.value_counts().reindex(SEG_ORDER, fill_value=0)
 
-# ---------------------------------------------------------------- header
-st.markdown(f"""
-<div class="hero">
-  <div class="brand"><div class="logo">🛒</div>
-    <div><h1>Repeat Purchase Predictor</h1><p>Know who will buy again in the next 30 days, and what to do about each customer.</p></div></div>
-  <div class="chips"><span class="chip">📅 {when:%d %b %Y}</span><span class="chip">🧠 {model_name}</span><span class="chip">👥 {len(snap_df):,} active customers</span></div>
-</div>""", unsafe_allow_html=True)
+# last month's movement
+prev = when - pd.DateOffset(months=1)
+movement = None
+if prev - pd.Timedelta(days=90) >= first.normalize():
+    pdf = snapshot_table(tx, prev)
+    pp = model.predict_proba(pdf[config.FEATURES])[:, 1]
+    pdf = pdf.assign(prev_segment=segment(pp, pdf.frequency.to_numpy(), tier_hi, tier_mid, tier_lo))
+    pdf["prev_level"] = pdf.prev_segment.map({s[1]: s[0] for s in SEGMENTS})
+    mv = pdf[["CustomerID", "prev_segment", "prev_level"]].merge(snap_df[["CustomerID", "level"]], on="CustomerID", how="left")
+    mv["move"] = np.select([mv.level.isna(), mv.level > mv.prev_level, mv.level == mv.prev_level], ["Stopped buying", "Moved up", "Stayed"], "Moved down")
+    movement = pd.crosstab(mv.prev_segment, mv.move, normalize="index").reindex(index=SEG_ORDER, columns=["Moved up", "Stayed", "Moved down", "Stopped buying"]).fillna(0)
+    movement["Customers"] = mv.prev_segment.value_counts().reindex(SEG_ORDER).fillna(0).astype(int)
 
-view = st.radio("View", ["Overview", "Action plan", "Customer lookup", "Model performance"], horizontal=True, key="view", label_visibility="collapsed")
+eff_date.markdown(f"<div class='effect'>Scores <b>{len(snap_df):,}</b> customers active {when - pd.Timedelta(days=90):%d %b}–{when - pd.Timedelta(days=1):%d %b %Y} "
+                  f"on buying between <b>{when:%d %b}</b> and <b>{when + pd.Timedelta(days=29):%d %b %Y}</b>.</div>", unsafe_allow_html=True)
+eff_contact.markdown(f"<div class='effect'>→ priority list of <b>{n_contact:,}</b> customers (most likely buyers first)</div>", unsafe_allow_html=True)
+eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Loyal']:,}</b> Loyal customers get reminders, not discounts</div>", unsafe_allow_html=True)
+eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Lapsing'] + counts['One-time']:,}</b> customers get free messages only</div>", unsafe_allow_html=True)
 
-
-def tier_counts():
-    return {t: int((snap_df.tier == t).sum()) for t, *_ in TIERS}
-
+# ---------------------------------------------------------------- navigation
+view = st.segmented_control("View", ["Overview", "Action plan", "Model performance"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
+st.markdown(f"<div class='context'>Data: <b>{data_label}</b> · prediction date <b>{when:%d %b %Y}</b> · "
+            f"model: <b>{model_name}</b> trained on UCI Online Retail (Mar–Sep 2011), tested on Nov 2011</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- overview
 if view == "Overview":
+    quick = int((snap_df.orders_to_next_level == 1).sum())
     c = st.columns(4)
     kpi(c[0], "Active customers", f"{len(snap_df):,}", "bought in the last 90 days", NAVY)
-    kpi(c[1], "Expected to buy again", f"{snap_df['probability'].mean():.0%}", "average likelihood, next 30 days", TEAL)
-    kpi(c[2], "Priority contact list", f"{n_contact:,}", f"top {top_pct}% by likelihood", AMBER)
-    kpi(c[3], "Likelihood in list", f"{snap_df.loc[snap_df.contact, 'probability'].mean():.0%}", "average for the contact list", TEAL)
+    kpi(c[1], "Expected buyers", f"≈ {snap_df.probability.sum():,.0f}", f"sum of likelihoods, next 30 days ({snap_df.probability.mean():.0%})", TEAL)
+    kpi(c[2], "Priority contact list", f"{n_contact:,}", f"top {top_pct}%, avg likelihood {snap_df.loc[snap_df.contact, 'probability'].mean():.0%}", AMBER)
+    kpi(c[3], "Quick wins", f"{quick:,}", "one more order moves them up a segment", "#2C7FB8")
 
-    left, right = st.columns([3, 2], gap="large")
+    left, right = st.columns([1, 1], gap="large")
     with left:
-        section("Priority contact list", f"Highest-likelihood customers first · showing {min(n_contact, 50)} of {n_contact:,}")
-        show = snap_df.loc[snap_df.contact, ["rank", "CustomerID", "probability", "action", "frequency", "recency_days", "monetary"]].head(50).copy()
-        show["CustomerID"] = show["CustomerID"].astype(int).astype(str)
-        show["probability"] = show["probability"] * 100
-        st.dataframe(show, hide_index=True, height=430, use_container_width=True,
-                     column_config={"rank": st.column_config.NumberColumn("#", width="small"),
-                                    "CustomerID": st.column_config.TextColumn("Customer"),
-                                    "probability": st.column_config.ProgressColumn("Likelihood to buy again", format="%.0f%%", min_value=0, max_value=100),
-                                    "action": st.column_config.TextColumn("Recommended action"),
-                                    "frequency": st.column_config.NumberColumn("Orders (90d)"),
-                                    "recency_days": st.column_config.NumberColumn("Days since last order", format="%.0f"),
-                                    "monetary": st.column_config.NumberColumn("Spend (90d)", format="£%.0f")})
+        section("Customer segments", "From most to least likely to buy again")
+        mix = counts.rename("customers").reset_index().rename(columns={"index": "segment"})
+        mix["share"] = mix.customers / mix.customers.sum()
+        bars = alt.Chart(mix).mark_bar(cornerRadiusEnd=4, height=26).encode(
+            y=alt.Y("segment:N", sort=SEG_ORDER, title=None, axis=alt.Axis(labelFontSize=13, labelColor=INK)),
+            x=alt.X("customers:Q", title="Customers"),
+            color=alt.Color("segment:N", scale=alt.Scale(domain=SEG_ORDER, range=[SEG_COLOR[s] for s in SEG_ORDER]), legend=None),
+            tooltip=["segment", "customers", alt.Tooltip("share:Q", format=".0%")])
+        txt = bars.mark_text(align="left", dx=6, color=INK, fontWeight=600).encode(text=alt.Text("label:N")).transform_calculate(
+            label="format(datum.customers, ',') + '  (' + format(datum.share, '.0%') + ')'")
+        st.altair_chart((bars + txt).properties(height=250).configure_view(strokeWidth=0)
+                        .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
     with right:
-        section("Likelihood distribution", "How many customers fall at each score, coloured by action tier")
+        section("Likelihood distribution", "Dashed lines mark the segment cut-offs")
         dist = snap_df.assign(bin=(snap_df.probability.clip(0, 0.9999) * 20).astype(int) / 20)
-        dist = dist.groupby(["bin", "tier"]).size().rename("customers").reset_index()
-        dist["bin2"] = dist["bin"] + 0.046
-        dist["zero"] = 0
+        dist = dist.groupby(["bin", "segment"]).size().rename("customers").reset_index()
+        dist["bin2"], dist["zero"] = dist["bin"] + 0.046, 0
         ch = alt.Chart(dist).mark_rect(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
             x=alt.X("bin:Q", title="Likelihood to buy again", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
-            x2="bin2:Q", y=alt.Y("customers:Q", title="Customers"), y2="zero:Q",
-            color=alt.Color("tier:N", scale=alt.Scale(domain=list(COLOR), range=list(COLOR.values())), legend=alt.Legend(title=None, orient="top")),
-            tooltip=["tier", "customers"])
-        rules = alt.Chart(pd.DataFrame({"x": [tier_lo, tier_hi]})).mark_rule(strokeDash=[4, 4], color=NAVY).encode(x="x:Q")
-        st.altair_chart((ch + rules).properties(height=400).configure_view(strokeWidth=0).configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED),
-                        use_container_width=True)
-    out = snap_df[["rank", "CustomerID", "probability", "tier", "action", "contact"] + config.FEATURES]
-    st.download_button("⬇  Export ranked customers (CSV)", out.to_csv(index=False).encode(), file_name=f"ranked_customers_{when:%Y%m%d}.csv", mime="text/csv")
+            x2="bin2:Q", y=alt.Y("customers:Q", title="Customers", stack=None), y2="zero:Q",
+            color=alt.Color("segment:N", scale=alt.Scale(domain=SEG_ORDER, range=[SEG_COLOR[s] for s in SEG_ORDER]), legend=None),
+            tooltip=["segment", "customers"])
+        rules = alt.Chart(pd.DataFrame({"x": [tier_lo, tier_mid, tier_hi]})).mark_rule(strokeDash=[4, 4], color=NAVY).encode(x="x:Q")
+        st.altair_chart((ch + rules).properties(height=250).configure_view(strokeWidth=0)
+                        .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
+
+    section("Priority contact list", f"The {n_contact:,} customers your team can reach, most likely buyers first, with each one's next step")
+    show = snap_df.loc[snap_df.contact, ["rank", "CustomerID", "probability", "segment", "next_step", "frequency", "recency_days", "monetary"]].copy()
+    show["CustomerID"] = show["CustomerID"].astype(int).astype(str)
+    show["probability"] = show["probability"] * 100
+    st.dataframe(show, hide_index=True, height=380, width="stretch",
+                 column_config={"rank": st.column_config.NumberColumn("#", width="small"),
+                                "CustomerID": st.column_config.TextColumn("Customer"),
+                                "probability": st.column_config.ProgressColumn("Likelihood to buy again", format="%.0f%%", min_value=0, max_value=100),
+                                "segment": st.column_config.TextColumn("Segment"),
+                                "next_step": st.column_config.TextColumn("Next step"),
+                                "frequency": st.column_config.NumberColumn("Orders (90d)"),
+                                "recency_days": st.column_config.NumberColumn("Days since last order", format="%.0f"),
+                                "monetary": st.column_config.NumberColumn("Spend (90d)", format="£%.0f")})
+    out = snap_df[["rank", "CustomerID", "probability", "segment", "next_step", "orders_to_next_level", "contact"] + config.FEATURES]
+    st.download_button("⬇  Export all scored customers (CSV)", out.to_csv(index=False).encode(), file_name=f"scored_customers_{when:%Y%m%d}.csv", mime="text/csv")
 
 # ---------------------------------------------------------------- action plan
 if view == "Action plan":
-    section("Tiered retention action plan",
-            f"Each customer gets the cheapest action that fits their likelihood: ≥ {tier_hi:.0%} reminder only · {tier_lo:.0%}–{tier_hi:.0%} targeted offer · below {tier_lo:.0%} skip.")
-    cols = st.columns(3, gap="medium")
-    for col, (t, act, why, colour, bg) in zip(cols, TIERS):
-        g = snap_df[snap_df.tier == t]
-        rng = f"≥ {tier_hi:.0%}" if t == "Top" else (f"{tier_lo:.0%} – {tier_hi:.0%}" if t == "Middle" else f"< {tier_lo:.0%}")
-        mo = g.frequency.median() if len(g) else 0
-        rows = (f"<div class='row'><span>Median orders (90d)</span><b>{mo:.0f}</b></div>"
-                f"<div class='row'><span>Median spend (90d)</span><b>£{(g.monetary.median() if len(g) else 0):,.0f}</b></div>")
-        if label_complete and len(g):
-            rows += f"<div class='row'><span>Actually bought again</span><b>{g.label.mean():.0%}</b></div>"
-        col.markdown(f"<div class='tier' style='--c:{colour};--bg:{bg}'><span class='badge'>{t} tier · {rng}</span>"
-                     f"<div class='act'>{act}</div><div class='why'>{why}</div>"
-                     f"<div class='big'>{len(g):,} <span>customers ({len(g) / len(snap_df):.0%})</span></div>{rows}</div>", unsafe_allow_html=True)
-    tc = tier_counts()
-    st.markdown("")
-    if label_complete:
-        st.info(f"**Budget focus:** discounts go to {tc['Middle']:,} undecided customers instead of everyone. "
-                f"The {tc['Top']:,} top-tier customers get a free reminder, and {tc['Bottom']:,} are skipped. "
-                f"'Actually bought again' uses the real outcome in the 30 days after {when:%d %b %Y} (overall {snap_df.label.mean():.0%}).", icon="💡")
+    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>Move every customer one step up, and keep the Loyal ones</div>"
+                "<div class='section-sub'>Each segment has one goal and a few specific actions. The gap shows how many more orders the model "
+                "thinks a customer needs to reach the next segment (a model estimate, not a guarantee).</div>", unsafe_allow_html=True)
+    climbers = int(len(snap_df) - counts["Loyal"])
+    quick = int((snap_df.orders_to_next_level == 1).sum())
+    c = st.columns(4)
+    kpi(c[0], "Customers to move up", f"{climbers:,}", "everyone below Loyal", "#2C7FB8")
+    kpi(c[1], "Quick wins", f"{quick:,}", "one more order lifts them a segment", TEAL)
+    kpi(c[2], "Loyal to protect", f"{counts['Loyal']:,}", "reminders only, no discount", NAVY)
+    if movement is not None:
+        below = movement.drop(index="Loyal")
+        up_rate = float((below["Moved up"] * below["Customers"]).sum() / max(below["Customers"].sum(), 1))
+        kpi(c[3], "Moved up last month", f"{up_rate:.0%}", f"of non-Loyal customers on {prev:%d %b %Y}", AMBER)
     else:
-        st.info(f"**Budget focus:** discounts go to {tc['Middle']:,} undecided customers instead of everyone; "
-                f"{tc['Top']:,} get a free reminder and {tc['Bottom']:,} are skipped.", icon="💡")
-    out_t = snap_df[["rank", "CustomerID", "probability", "tier", "action"]].copy()
-    out_t["CustomerID"] = out_t["CustomerID"].astype(int)
-    st.download_button("⬇  Export action list (CSV)", out_t.to_csv(index=False).encode(), file_name=f"retention_actions_{when:%Y%m%d}.csv", mime="text/csv")
+        kpi(c[3], "Moved up last month", "—", "needs a month of earlier data", AMBER)
 
-# ---------------------------------------------------------------- lookup
-if view == "Customer lookup":
-    section("Customer lookup", "Enter a customer's activity over the last 90 days to get their likelihood and the recommended action.")
-    med = X.median()
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        with st.form("one", border=True):
-            cols = st.columns(2)
-            vals = {}
-            inputs = [f for f in config.FEATURES if f != "avg_order_value"]
-            for i, f in enumerate(inputs):
-                with cols[i % 2]:
-                    if f == "is_uk":
-                        vals[f] = 1 if st.selectbox(FRIENDLY[f], ["Yes", "No"]) == "Yes" else 0
-                    else:
-                        vals[f] = float(st.number_input(FRIENDLY[f], min_value=1 if f == "frequency" else 0,
-                                                        value=int(max(round(med[f]), 1 if f == "frequency" else 0)), step=1))
-            vals["avg_order_value"] = 0.0
-            go = st.form_submit_button("Predict", type="primary", use_container_width=True)
-    with right:
-        if go:
-            row = pd.DataFrame([vals])[config.FEATURES]
-            row["avg_order_value"] = row["monetary"] / row["frequency"].clip(lower=1)
-            p = float(model.predict_proba(row)[:, 1][0])
-            pct = float((snap_df["probability"] < p).mean())
-            tier = "Top" if p >= tier_hi else ("Middle" if p >= tier_lo else "Bottom")
-            follow = "Above the follow-up threshold" if p >= thr else "Below the follow-up threshold"
-            st.markdown(f"<div class='result' style='--c:{COLOR[tier]}'><div style='color:#64748B;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em'>Likelihood to buy again (30 days)</div>"
-                        f"<div class='p'>{p:.0%}</div><div class='t'>{tier} tier → {ACTION[tier]}</div><ul>"
-                        f"<li>Higher than <b>{pct:.0%}</b> of the {len(snap_df):,} active customers</li>"
-                        f"<li>{follow} ({thr:.0%})</li>"
-                        f"<li>Average order value used: <b>£{row['avg_order_value'].iloc[0]:,.0f}</b></li></ul></div>", unsafe_allow_html=True)
+    def card(name):
+        lvl, nm, col, bg, act, who, goal, strat = SEG[name]
+        g = snap_df[snap_df.segment == name]
+        n = len(g)
+        rng = {"Loyal": f"≥ {tier_hi:.0%}", "Upgrade-ready": f"{tier_mid:.0%} – {tier_hi:.0%}", "Developing": f"{tier_lo:.0%} – {tier_mid:.0%}",
+               "Lapsing": f"< {tier_lo:.0%}, 2+ orders", "One-time": f"< {tier_lo:.0%}, 1 order"}[name]
+        avg_p = f"{g.probability.mean():.0%}" if n else "—"
+        med_o = f"{g.frequency.median():.0f}" if n else "—"
+        med_s = f"£{g.monetary.median():,.0f}" if n else "—"
+        if name == "Loyal":
+            gap = f"<b>{n:,}</b> customers to keep here. Watch for anyone whose likelihood drops next month."
         else:
-            st.markdown("<div class='result' style='--c:#CBD5E1'><div class='p' style='color:#CBD5E1'>—</div>"
-                        "<div class='t' style='color:#64748B'>Fill in the form and press Predict</div></div>", unsafe_allow_html=True)
+            k = g.orders_to_next_level
+            q = int((k == 1).sum())
+            med = k.median()
+            gap = (f"Gap: median <b>{med:.0f} more order{'s' if med != 1 else ''}</b> to reach the next segment · "
+                   f"<b>{q:,}</b> quick wins (1 order away)") if k.notna().any() else "Gap: more than 6 orders for most customers in this segment"
+        foot = []
+        if movement is not None and name in movement.index and movement.loc[name, "Customers"] > 0:
+            m = movement.loc[name]
+            foot.append(f"<span>Last month: <b>{m['Stayed']:.0%}</b> stayed</span>" if name == "Loyal"
+                        else f"<span>Last month: <b>{m['Moved up']:.0%}</b> moved up</span>")
+        if label_complete and n:
+            foot.append(f"<span>Actually bought again: <b>{g.label.mean():.0%}</b></span>")
+        lis = "".join(f"<li>{s}</li>" for s in strat)
+        return (f"<div class='seg' style='--c:{col};--bg:{bg}'><span class='badge'>Likelihood {rng}</span>"
+                f"<div class='nm'>{nm}</div><div class='who'>{who}</div>"
+                f"<div class='stats'><div><b>{n:,}</b><span>customers · {n / len(snap_df):.0%}</span></div>"
+                f"<div><b>{avg_p}</b><span>avg likelihood</span></div><div><b>{med_o}</b><span>median orders</span></div><div><b>{med_s}</b><span>median spend</span></div></div>"
+                f"<div class='goal'>🎯 {goal}</div><div class='gap'>{gap}</div><ul>{lis}</ul>"
+                f"<div class='foot'>{''.join(foot)}</div></div>")
+
+    st.markdown("")
+    r1 = st.columns(3, gap="medium")
+    for col, name in zip(r1, ["Loyal", "Upgrade-ready", "Developing"]):
+        col.markdown(card(name), unsafe_allow_html=True)
+    st.markdown("")
+    r2 = st.columns(3, gap="medium")
+    for col, name in zip(r2, ["Lapsing", "One-time"]):
+        col.markdown(card(name), unsafe_allow_html=True)
+    r2[2].markdown("<div class='howto'><h4>How to read this</h4>"
+                   "<b>Segments</b> come from the likelihood to buy again in the next 30 days. Change the cut-offs in the sidebar.<br><br>"
+                   "<b>Gap</b>: the model's estimate of how many extra orders (at the customer's usual basket) would move them to the next segment.<br><br>"
+                   "<b>Last month</b>: what share of the segment, as scored one month earlier, actually moved up.<br><br>"
+                   "<b>Spend where it can change behaviour.</b> Offers go to Upgrade-ready and Developing customers; Loyal customers buy anyway, "
+                   "and the bottom segments get free messages only.</div>", unsafe_allow_html=True)
+
+    if movement is not None:
+        with st.expander(f"How customers moved between {prev:%b} and {when:%b %Y}"):
+            mt = movement.copy()
+            for cname in ["Moved up", "Stayed", "Moved down", "Stopped buying"]:
+                mt[cname] = (mt[cname] * 100).round(0).astype(int).astype(str) + "%"
+            st.dataframe(mt[["Customers", "Moved up", "Stayed", "Moved down", "Stopped buying"]], width="stretch")
+            st.caption("Rows: segment on the earlier date. Moving between Lapsing and One-time counts as staying.")
+    out_t = snap_df[["rank", "CustomerID", "probability", "segment", "next_step", "orders_to_next_level"]].copy()
+    out_t["CustomerID"] = out_t["CustomerID"].astype(int)
+    st.download_button("⬇  Export action list (CSV)", out_t.to_csv(index=False).encode(), file_name=f"action_plan_{when:%Y%m%d}.csv", mime="text/csv")
 
 # ---------------------------------------------------------------- performance
 if view == "Model performance":
+    st.markdown(f"<div class='howto' style='margin-bottom:14px'><h4>About the model</h4>{model_name} trained on the UCI Online Retail dataset "
+                "(Chen, 2015; a UK online gift retailer). Training snapshots Mar–Sep 2011, tuned on Oct 2011, tested once on Nov 2011: "
+                "average precision 0.688 and lift 2.01× at the top 10% (Random Forest). Features use only the 90 days before the prediction date, "
+                "so no future information leaks in.</div>", unsafe_allow_html=True)
     if not label_complete:
-        st.warning("The 30 days after this date are not fully in the data yet, so results cannot be checked.")
+        st.warning("The 30 days after this date are not fully in the data yet, so predictions cannot be checked against outcomes.")
     else:
         y = snap_df["label"].to_numpy()
         base = y.mean()
         hit = snap_df.loc[snap_df.contact, "label"].mean()
         c = st.columns(4)
         kpi(c[0], "Bought again: everyone", f"{base:.0%}", "actual rate, all active customers", SLATE)
-        kpi(c[1], f"Bought again: top {top_pct}%", f"{hit:.0%}", "actual rate in the contact list", TEAL)
+        kpi(c[1], f"Bought again: top {top_pct}%", f"{hit:.0%}", "actual rate in the priority list", TEAL)
         kpi(c[2], "Lift vs random list", f"{hit / base:.2f}×", "target: at least 1.20×", AMBER)
         kpi(c[3], "Average precision", f"{average_precision_score(y, snap_df['probability']):.3f}", "ranking quality (higher is better)", NAVY)
         section("Actual repeat-purchase rate by score decile", "Decile 1 holds the 10% of customers the model scored highest")
@@ -318,6 +444,8 @@ if view == "Model performance":
             y=alt.Y("rate:Q", title="Bought again", axis=alt.Axis(format="%")), tooltip=[alt.Tooltip("rate:Q", format=".0%")])
         labels = bars.mark_text(dy=-8, color=INK, fontWeight=600).encode(text=alt.Text("rate:Q", format=".0%"))
         base_rule = alt.Chart(pd.DataFrame({"b": [base]})).mark_rule(strokeDash=[5, 4], color=NAVY).encode(y="b:Q")
-        st.altair_chart((bars + labels + base_rule).properties(height=360).configure_view(strokeWidth=0)
-                        .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), use_container_width=True)
+        st.altair_chart((bars + labels + base_rule).properties(height=340).configure_view(strokeWidth=0)
+                        .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
         st.caption(f"Dashed line: overall rate ({base:.0%}). Rates fall from left to right, so the ranking puts real buyers first.")
+        seg_rate = snap_df.groupby("segment")["label"].agg(["size", "mean"]).reindex(SEG_ORDER)
+        st.markdown("**Actual repeat rate by segment:** " + " · ".join(f"{s} {r['mean']:.0%}" for s, r in seg_rate.dropna().iterrows()))
