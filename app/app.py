@@ -71,7 +71,8 @@ section[data-testid="stSidebar"] .block-container, section[data-testid="stSideba
 .seg { border-radius: 16px; border: 1px solid #E5EAF0; background: #fff; padding: 18px 20px; height: 100%; position: relative; overflow: hidden; }
 .seg:before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: var(--c); }
 .seg .badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c) !important; background: var(--bg); padding: 4px 10px; border-radius: 999px; }
-.seg .nm { font-size: 1.3rem; font-weight: 800; color: #0F2A43; margin: 10px 0 2px; }
+.seg .tierlbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748B; margin-top: 12px; }
+.seg .nm { font-size: 1.4rem; font-weight: 800; color: #0F2A43; margin: 0 0 2px; }
 .seg .who { color: #64748B; font-size: .86rem; min-height: 2.4em; }
 .seg .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
 .seg .stats div { background: #F6F8FB; border-radius: 10px; padding: 8px 10px; }
@@ -107,20 +108,20 @@ def plural(n, word):
 # ---------------------------------------------------------------- segments
 # level, name, colour, light background, short action, who, goal, strategies
 SEGMENTS = [
-    (2, "Top tier", "#0E8F83", "#E3F4F2", "Restock reminder", "Habitual buyers who reorder on their own, usually several times a quarter.",
-     "Keep them in the Top tier, without discounts",
+    (2, "Loyal", "#0E8F83", "#E3F4F2", "Restock reminder", "Habitual buyers who reorder on their own, usually several times a quarter.",
+     "Keep them Loyal, without discounts",
      ["<b>Restock reminder</b> timed to their usual gap between orders",
       "<b>Loyalty perks</b> instead of discounts: early access to new stock, priority delivery",
       "<b>Account check-in</b> for the biggest spenders (a phone call or personal email)",
       "<b>Watch list</b>: anyone close to the cut-off gets a reminder first if their score drops"]),
-    (1, "Middle tier", "#E3A21A", "#FDF3DE", "Targeted offer", "Customers with some history who could go either way. Offers matter most here.",
-     "Move them up to the Top tier",
-     ["<b>Close to Top</b>: bundle or volume-tier price that rewards one more order",
+    (1, "Promising", "#E3A21A", "#FDF3DE", "Targeted offer", "Customers with some history who could go either way. Offers matter most here.",
+     "Move them up to Loyal",
+     ["<b>Close to Loyal</b>: bundle or volume-tier price that rewards one more order",
       "<b>Further away</b>: spend-threshold incentive, e.g. 10% off above their average basket",
       "<b>Personalised picks</b> from the products and categories they already buy",
       "<b>Timing</b>: send 3 to 4 weeks after their last order, before they drift"]),
-    (0, "Bottom tier", "#94A3B8", "#EEF2F6", "Free nurture only", "Mostly one-off or quiet buyers. Paid offers rarely pay back here.",
-     "Earn the next order cheaply and move them to the Middle tier",
+    (0, "Occasional", "#94A3B8", "#EEF2F6", "Free nurture only", "Mostly one-off or quiet buyers. Paid offers rarely pay back here.",
+     "Earn the next order cheaply and move them up to Promising",
      ["<b>Lapsing regulars</b> (2+ orders): one win-back message with a time-limited offer",
       "<b>One-time buyers</b>: automated welcome-back email with best-sellers, no discount",
       "<b>Ask why</b>: a short survey to learn why they stopped",
@@ -130,10 +131,11 @@ SEG = {x[1]: x for x in SEGMENTS}
 SEG_ORDER = [x[1] for x in SEGMENTS]
 SEG_COLOR = {x[1]: x[2] for x in SEGMENTS}
 LEVEL = {x[1]: x[0] for x in SEGMENTS}
+TIER = {"Loyal": "Top tier", "Promising": "Middle tier", "Occasional": "Bottom tier"}
 
 
 def segment(p, hi, lo):
-    return np.select([p >= hi, p >= lo], ["Top tier", "Middle tier"], "Bottom tier")
+    return np.select([p >= hi, p >= lo], ["Loyal", "Promising"], "Occasional")
 
 
 # ---------------------------------------------------------------- loading
@@ -239,10 +241,10 @@ with st.sidebar:
     top_pct = st.slider("How many customers can your team contact?", 5, 50, 10, step=5, format="%d%%",
                         help="Your campaign capacity. The app picks this share of customers, most likely buyers first, as the priority contact list.")
     eff_contact = st.empty()
-    tier_hi = st.slider("Top tier starts at likelihood", 50, 95, 80, step=5, format="%d%%",
+    tier_hi = st.slider("Loyal (top tier) from likelihood", 50, 95, 80, step=5, format="%d%%",
                         help="Customers at or above this likelihood buy anyway, so they get a reminder, not a discount.") / 100
     eff_hi = st.empty()
-    tier_lo = st.slider("Bottom tier below likelihood (no paid offers)", 5, 50, 30, step=5, format="%d%%",
+    tier_lo = st.slider("Occasional (bottom tier) below likelihood", 5, 50, 30, step=5, format="%d%%",
                         help="Below this likelihood, offers rarely pay off. These customers only get free, automated messages.") / 100
     tier_lo = min(tier_lo, tier_hi - 0.05)
     eff_lo = st.empty()
@@ -266,7 +268,7 @@ snap_df["contact"] = snap_df["rank"] <= n_contact
 snap_df["segment"] = segment(snap_df.probability.to_numpy(), tier_hi, tier_lo)
 snap_df["level"] = snap_df.segment.map(LEVEL)
 snap_df["next_step"] = snap_df.segment.map({x[1]: x[4] for x in SEGMENTS})
-next_target = snap_df.segment.map({"Middle tier": tier_hi, "Bottom tier": tier_lo}).fillna(np.inf).to_numpy()
+next_target = snap_df.segment.map({"Promising": tier_hi, "Occasional": tier_lo}).fillna(np.inf).to_numpy()
 snap_df["orders_to_next_level"] = orders_to_reach(snap_df[config.FEATURES], next_target, model_name)
 label_complete = when + pd.Timedelta(days=30) <= last + pd.Timedelta(days=1)
 counts = snap_df.segment.value_counts().reindex(SEG_ORDER, fill_value=0)
@@ -287,8 +289,8 @@ if prev - pd.Timedelta(days=90) >= first.normalize():
 eff_date.markdown(f"<div class='effect'>Scores <b>{len(snap_df):,}</b> customers active {when - pd.Timedelta(days=90):%d %b}–{when - pd.Timedelta(days=1):%d %b %Y} "
                   f"on buying between <b>{when:%d %b}</b> and <b>{when + pd.Timedelta(days=29):%d %b %Y}</b>.</div>", unsafe_allow_html=True)
 eff_contact.markdown(f"<div class='effect'>→ priority list of <b>{n_contact:,}</b> customers (most likely buyers first)</div>", unsafe_allow_html=True)
-eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Top tier']:,}</b> Top-tier customers get reminders, not discounts</div>", unsafe_allow_html=True)
-eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Bottom tier']:,}</b> Bottom-tier customers get free messages only</div>", unsafe_allow_html=True)
+eff_hi.markdown(f"<div class='effect'>→ <b>{counts['Loyal']:,}</b> Loyal customers (top tier) get reminders, not discounts</div>", unsafe_allow_html=True)
+eff_lo.markdown(f"<div class='effect'>→ <b>{counts['Occasional']:,}</b> Occasional customers (bottom tier) get free messages only</div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- navigation
 view = st.segmented_control("View", ["Overview", "Action plan", "Model performance"], default="Overview", key="view", label_visibility="collapsed") or "Overview"
@@ -306,13 +308,14 @@ if view == "Overview":
 
     left, right = st.columns([1, 1], gap="large")
     with left:
-        section("Customers by tier", "From most to least likely to buy again")
+        section("Customers by tier", "Loyal (top) · Promising (middle) · Occasional (bottom)")
         mix = counts.rename("customers").reset_index().rename(columns={"index": "segment"})
+        mix["segment"] = mix["segment"].map(lambda x: f"{x} ({TIER[x].split()[0].lower()})")
         mix["share"] = mix.customers / mix.customers.sum()
         bars = alt.Chart(mix).mark_bar(cornerRadiusEnd=4, height=40).encode(
-            y=alt.Y("segment:N", sort=SEG_ORDER, title=None, axis=alt.Axis(labelFontSize=13, labelColor=INK)),
+            y=alt.Y("segment:N", sort=[f"{x} ({TIER[x].split()[0].lower()})" for x in SEG_ORDER], title=None, axis=alt.Axis(labelFontSize=13, labelColor=INK, labelLimit=220)),
             x=alt.X("customers:Q", title="Customers"),
-            color=alt.Color("segment:N", scale=alt.Scale(domain=SEG_ORDER, range=[SEG_COLOR[s] for s in SEG_ORDER]), legend=None),
+            color=alt.Color("segment:N", scale=alt.Scale(domain=[f"{x} ({TIER[x].split()[0].lower()})" for x in SEG_ORDER], range=[SEG_COLOR[x] for x in SEG_ORDER]), legend=None),
             tooltip=["segment", "customers", alt.Tooltip("share:Q", format=".0%")])
         txt = bars.mark_text(align="left", dx=6, color=INK, fontWeight=600).encode(text=alt.Text("label:N")).transform_calculate(
             label="format(datum.customers, ',') + '  (' + format(datum.share, '.0%') + ')'")
@@ -335,6 +338,7 @@ if view == "Overview":
     section("Priority contact list", f"The {n_contact:,} customers your team can reach, most likely buyers first, with each one's next step")
     show = snap_df.loc[snap_df.contact, ["rank", "CustomerID", "probability", "segment", "next_step", "frequency", "recency_days", "monetary"]].copy()
     show["CustomerID"] = show["CustomerID"].astype(int).astype(str)
+    show["segment"] = show["segment"].map(lambda x: f"{x} · {TIER[x].lower()}")
     show["probability"] = show["probability"] * 100
     st.dataframe(show, hide_index=True, height=380, width="stretch",
                  column_config={"rank": st.column_config.NumberColumn("#", width="small"),
@@ -350,18 +354,18 @@ if view == "Overview":
 
 # ---------------------------------------------------------------- action plan
 if view == "Action plan":
-    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>Move customers up a tier, and keep the Top tier there</div>"
+    st.markdown("<div style='font-size:1.45rem;font-weight:800;color:#0F2A43'>Move customers up a tier, and keep the Loyal ones there</div>"
                 "<div class='section-sub'>Each tier has one goal, specific actions and the numbers behind them. The gap is the model's estimate of how many "
                 "more orders a customer needs to reach the next tier (an estimate, not a guarantee).</div>", unsafe_allow_html=True)
     quick = int((snap_df.orders_to_next_level == 1).sum())
     c = st.columns(4)
-    kpi(c[0], "Customers to move up", f"{len(snap_df) - counts['Top tier']:,}", "Middle and Bottom tiers", AMBER)
+    kpi(c[0], "Customers to move up", f"{len(snap_df) - counts['Loyal']:,}", "Promising and Occasional", AMBER)
     kpi(c[1], "Quick wins", f"{quick:,}", "one more order lifts them a tier", TEAL)
-    kpi(c[2], "Top tier to protect", f"{counts['Top tier']:,}", "reminders only, no discount", NAVY)
+    kpi(c[2], "Loyal to protect", f"{counts['Loyal']:,}", "reminders only, no discount", NAVY)
     if movement is not None:
-        below = movement.drop(index="Top tier")
+        below = movement.drop(index="Loyal")
         up_rate = float((below["Moved up"] * below["Customers"]).sum() / max(below["Customers"].sum(), 1))
-        kpi(c[3], "Moved up last month", f"{up_rate:.0%}", f"of Middle and Bottom customers on {prev:%d %b %Y}", "#2C7FB8")
+        kpi(c[3], "Moved up last month", f"{up_rate:.0%}", f"of Promising and Occasional customers on {prev:%d %b %Y}", "#2C7FB8")
     else:
         kpi(c[3], "Moved up last month", "—", "needs a month of earlier data", "#2C7FB8")
 
@@ -372,40 +376,40 @@ if view == "Action plan":
         lvl, nm, col, bg, act, who, goal, strat = SEG[name]
         g = snap_df[snap_df.segment == name]
         n = len(g)
-        rng = {"Top tier": f"≥ {tier_hi:.0%}", "Middle tier": f"{tier_lo:.0%} – {tier_hi:.0%}", "Bottom tier": f"< {tier_lo:.0%}"}[name]
+        rng = {"Loyal": f"≥ {tier_hi:.0%}", "Promising": f"{tier_lo:.0%} – {tier_hi:.0%}", "Occasional": f"< {tier_lo:.0%}"}[name]
         stats = (stat(f"{n:,}", f"customers · {n / len(snap_df):.0%}") + stat(f"{g.probability.mean():.0%}" if n else "—", "avg likelihood")
                  + stat(f"{g.label.mean():.0%}" if (label_complete and n) else "—", "actually bought again")
                  + stat(f"{g.frequency.median():.0f}" if n else "—", "median orders (90d)")
                  + stat(f"£{g.monetary.median():,.0f}" if n else "—", "median spend (90d)")
                  + stat(f"{g.recency_days.median():.0f} d" if n else "—", "median days since last order"))
-        if name == "Top tier":
+        if name == "Loyal":
             at_risk = int((g.probability < tier_hi + 0.05).sum())
             gap = (f"<b>{at_risk:,}</b> are within 5 points of the cut-off: remind them first.<br>"
                    f"Median <b>{g.n_unique_products.median():.0f}</b> different products per customer.") if n else "No customers in this tier."
         else:
             k = g.orders_to_next_level
             q = int((k == 1).sum())
-            target = "Top" if name == "Middle tier" else "Middle"
+            target = "Loyal" if name == "Promising" else "Promising"
             gap = (f"To reach {target}: median <b>{k.median():.0f} more order{'s' if k.median() != 1 else ''}</b> · "
                    f"<b>{q:,}</b> quick wins (1 order away)") if k.notna().any() else f"To reach {target}: more than 6 orders for most"
-            if name == "Middle tier":
+            if name == "Promising":
                 mid = (tier_hi + tier_lo) / 2
                 close = int((g.probability >= mid).sum())
-                gap += f"<br><b>{close:,}</b> close to Top (≥ {mid:.0%}) · <b>{n - close:,}</b> further away"
+                gap += f"<br><b>{close:,}</b> close to Loyal (≥ {mid:.0%}) · <b>{n - close:,}</b> further away"
             else:
                 lap = int((g.frequency >= 2).sum())
                 gap += f"<br><b>{lap:,}</b> lapsing regulars (2+ orders) · <b>{n - lap:,}</b> one-time buyers"
         foot = ""
         if movement is not None and name in movement.index and movement.loc[name, "Customers"] > 0:
             m = movement.loc[name]
-            parts = [f"<b>{m['Stayed']:.0%}</b> stayed"] if name == "Top tier" else [f"<b>{m['Moved up']:.0%}</b> moved up", f"<b>{m['Stayed']:.0%}</b> stayed"]
-            if name != "Bottom tier":
+            parts = [f"<b>{m['Stayed']:.0%}</b> stayed"] if name == "Loyal" else [f"<b>{m['Moved up']:.0%}</b> moved up", f"<b>{m['Stayed']:.0%}</b> stayed"]
+            if name != "Occasional":
                 parts.append(f"<b>{m['Moved down']:.0%}</b> moved down")
             parts.append(f"<b>{m['Stopped buying']:.0%}</b> stopped buying")
             foot = f"<div class='foot'><span>Last month ({prev:%b}): " + " · ".join(parts) + "</span></div>"
         lis = "".join(f"<li>{x}</li>" for x in strat)
         return (f"<div class='seg' style='--c:{col};--bg:{bg}'><span class='badge'>Likelihood {rng} · {act}</span>"
-                f"<div class='nm'>{nm}</div><div class='who'>{who}</div><div class='stats'>{stats}</div>"
+                f"<div class='tierlbl'>{TIER[nm]}</div><div class='nm'>{nm}</div><div class='who'>{who}</div><div class='stats'>{stats}</div>"
                 f"<div class='goal'>🎯 {goal}</div><div class='gap'>{gap}</div>"
                 f"<div class='goal' style='margin-top:10px'>Strategies</div><ul>{lis}</ul>{foot}</div>")
 
@@ -414,8 +418,8 @@ if view == "Action plan":
     for col, name in zip(cols, SEG_ORDER):
         col.markdown(card(name), unsafe_allow_html=True)
     st.markdown("")
-    st.info("**Spend where it can change behaviour.** Top-tier customers mostly buy anyway, so they get reminders, not discounts. "
-            "Offers go to the Middle tier, where they are most likely to tip the decision. The Bottom tier gets free, automated messages only. "
+    st.info("**Spend where it can change behaviour.** Loyal customers (top tier) mostly buy anyway, so they get reminders, not discounts. "
+            "Offers go to Promising customers (middle tier), where they are most likely to tip the decision. Occasional customers (bottom tier) get free, automated messages only. "
             "Change the tier cut-offs in the sidebar.", icon="💡")
     if movement is not None:
         with st.expander(f"How customers moved between tiers, {prev:%b} → {when:%b %Y}"):
