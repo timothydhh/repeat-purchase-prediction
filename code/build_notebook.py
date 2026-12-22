@@ -31,25 +31,6 @@ def code(text):
 
 
 # ----------------------------------------------------------------------------
-md("""
-# Predicting Customer Repeat Purchases in Online Retail: KDD walkthrough
-This notebook walks through the Knowledge Discovery in Databases (KDD)
-process step by step, using the same modules as `run_all.py`:
-
-| KDD step | Notebook section | Module |
-|---|---|---|
-| 1. Selection | 1 | `src/data_loading.py` |
-| 2. Pre-processing (cleaning) | 2 | `src/data_loading.py` |
-| 3. Transformation (snapshots, features, labels) | 3 | `src/features.py` |
-| 4. Data mining (models, tuning) | 4 | `src/models.py` |
-| 5. Interpretation / evaluation | 5, 6 | `src/evaluation.py`, `src/plots.py` |
-| Optional experiment | 7 | `src/pca_experiment.py` |
-
-**Problem.** For every customer who bought something in the last 90 days, predict whether he or she buys
-again in the next 30 days. **No number in the text is typed by hand**: every figure quoted below is computed
-by the cell that prints it.
-""")
-
 code("""
 # --- Setup ---------------------------------------------------------------------------
 import sys, tempfile, warnings
