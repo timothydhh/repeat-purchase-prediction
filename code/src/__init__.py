@@ -1,4 +1,4 @@
-"""Customer repeat-purchase prediction pipeline (COMP6140001 Data Mining final project).
+"""Customer repeat-purchase prediction pipeline.
 
 Modules
 -------

@@ -1,7 +1,5 @@
 # Repeat Purchase Prediction
 
-Final project for COMP6140001 Data Mining (class LB02), BINUS University.
-
 We predict whether an existing customer of an online shop will buy again within the next 30 days, using only what they bought in the last 90 days. Customers are then sorted into three tiers (Loyal, Promising and Occasional) so a shop can decide who to contact and how.
 
 ## Data
@@ -58,11 +56,3 @@ streamlit run app/app.py
 
 The app scores customers with the trained model, groups them into tiers and suggests an action for each customer. You can use the bundled sample data or upload your own transactions file with the same columns as the UCI dataset.
 
-## Team
-
-- Alexsandro (2802442026)
-- Edward Dior Tjandy (2802517046)
-- Nathanael Joshua Soesapto (2802394310)
-- Nicholas Lowell Johannes (2802401676)
-- Timothy Dhanev Hasian Hutabarat (2802441950)
-- Muhammad Rasya Adel Fachrezi (2802547824)

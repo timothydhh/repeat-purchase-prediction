@@ -33,7 +33,7 @@ def code(text):
 # ----------------------------------------------------------------------------
 md("""
 # Predicting Customer Repeat Purchases in Online Retail: KDD walkthrough
-COMP6140001 Data Mining, BINUS (LB02). This notebook walks through the Knowledge Discovery in Databases (KDD)
+This notebook walks through the Knowledge Discovery in Databases (KDD)
 process step by step, using the same modules as `run_all.py`:
 
 | KDD step | Notebook section | Module |
